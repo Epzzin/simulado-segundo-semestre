@@ -1,6 +1,6 @@
-/* Main App Entry Point */
+/* Main App Entry Point + Router */
 
-import { store, actions } from './state.js';
+import { store, actions, setNavigateHandler } from './state.js';
 import { storage } from './storage.js';
 import { initHome } from './ui/home.js';
 import { initSimulator, cleanupSimulator } from './ui/simulator.js';
@@ -10,34 +10,47 @@ import { initPerformance } from './ui/performance.js';
 import { initSettings } from './ui/settings.js';
 import { utils } from './utils.js';
 
-// Global for install prompt
+const SCREENS = ['home', 'simulator', 'result', 'history', 'performance', 'settings'];
+
+const SCREEN_META = {
+  home:        { eyebrow: 'Enfermagem · 2º semestre', title: 'Simulado' },
+  simulator:   { eyebrow: 'Em andamento',            title: 'Simulado' },
+  result:      { eyebrow: 'Concluído',               title: 'Resultado' },
+  history:     { eyebrow: 'Seus registros',          title: 'Histórico' },
+  performance: { eyebrow: 'Evolução',                title: 'Desempenho' },
+  settings:    { eyebrow: 'Preferências',            title: 'Ajustes' }
+};
+
+const SETTING_KEYS = [
+  'theme', 'fontFamily', 'fontSize', 'reduceMotion', 'focusVisible',
+  'screenReader', 'highContrast', 'shuffleDefault', 'showTimer',
+  'soundEnabled', 'vibrateEnabled', 'scoreCorrect', 'scoreWrong',
+  'scoreSkip', 'scoreHint'
+];
+
+let currentScreen = null;
 let deferredPrompt = null;
+let settingsTimer = null;
+let historyTimer = null;
 
 // Initialize app
 async function initApp() {
-  // Apply saved theme/font
   await applySavedSettings();
-  
-  // Setup routing
-  setupRouting();
-  
-  // Setup UI
+
   setupUI();
-  
-  // Setup install prompt
   setupInstallPrompt();
-  
-  // Load history
+
   const history = await storage.getHistory();
   store.set({ history });
-  
-  // Initial screen
-  actions.navigate('home');
-  await initHome();
-  
-  // Register visibility change for timer persistence
+
+  setupPersistence();
+
+  setNavigateHandler(go);
+  window.addEventListener('hashchange', handleRouteChange);
+  handleRouteChange();
+
   document.addEventListener('visibilitychange', handleVisibilityChange);
-  
+
   console.log('Simulado 2º Semestre initialized');
 }
 
@@ -46,196 +59,235 @@ async function applySavedSettings() {
   if (settings) {
     Object.entries(settings).forEach(([key, value]) => {
       const actionName = `set${key.charAt(0).toUpperCase() + key.slice(1)}`;
-      if (actions[actionName]) actions[actionName](value);
+      if (typeof actions[actionName] === 'function') actions[actionName](value);
     });
-    
-    // Apply visual settings immediately
-    if (settings.theme) document.documentElement.dataset.theme = settings.theme;
-    if (settings.fontFamily) document.documentElement.classList.add(`font-${settings.fontFamily}`);
+
+    document.documentElement.dataset.theme = settings.theme || 'system';
+    if (settings.fontFamily) {
+      document.documentElement.classList.remove('font-system', 'font-sans', 'font-serif', 'font-mono');
+      document.documentElement.classList.add(`font-${settings.fontFamily}`);
+    }
     if (settings.fontSize) document.documentElement.dataset.fontSize = settings.fontSize;
     if (settings.reduceMotion) document.documentElement.dataset.reduceMotion = 'true';
     if (settings.highContrast) document.documentElement.dataset.theme = 'high-contrast';
     if (settings.focusVisible === false) document.documentElement.dataset.focusVisible = 'false';
+    document.documentElement.dataset.screenReader = settings.screenReader === false ? 'false' : 'true';
   }
-  
-  // Check install dismissed
+
+  syncThemeIcon();
+
   const dismissed = await storage.getInstallDismissed();
   if (dismissed) {
-    document.getElementById('install-banner').classList.add('hidden');
+    store.set({ installDismissed: true });
+    document.getElementById('install-banner')?.classList.add('hidden');
   }
 }
 
-function setupRouting() {
-  // Hash-based routing
-  window.addEventListener('hashchange', handleRouteChange);
-  handleRouteChange(); // Initial
+/* ------------------------------------------------------------------ */
+/* Router                                                              */
+/* ------------------------------------------------------------------ */
+
+function normalizeRoute(hash) {
+  const route = (hash || '').replace(/^#\/?/, '');
+  return SCREENS.includes(route) ? route : 'home';
 }
 
 function handleRouteChange() {
-  const hash = window.location.hash.slice(1) || 'home';
-  const screenMap = {
-    'home': 'home',
-    'simulator': 'simulator',
-    'result': 'result',
-    'history': 'history',
-    'performance': 'performance',
-    'settings': 'settings'
-  };
-  
-  const screen = screenMap[hash] || 'home';
-  navigateToScreen(screen);
+  renderScreen(normalizeRoute(window.location.hash));
 }
 
-function navigateToScreen(screen) {
-  // Cleanup previous screen
-  const prevScreen = store.state.currentScreen;
-  if (prevScreen === 'simulator') cleanupSimulator();
-  
-  // Update drawer active state
-  document.querySelectorAll('.drawer-item').forEach(item => {
-    item.classList.toggle('active', item.dataset.route === screen);
-    item.setAttribute('aria-current', item.dataset.route === screen ? 'page' : 'false');
+function go(screen) {
+  const target = SCREENS.includes(screen) ? screen : 'home';
+  if (normalizeRoute(window.location.hash) !== target || !window.location.hash) {
+    window.location.hash = target;
+    return;
+  }
+  renderScreen(target);
+}
+
+function renderScreen(screen) {
+  if (screen === 'simulator' && !store.state.session) return go('home');
+  if (screen === 'result' && !store.state.session) return go('home');
+
+  if (currentScreen === 'simulator' && screen !== 'simulator') cleanupSimulator();
+  currentScreen = screen;
+
+  document.querySelectorAll('.screen').forEach(el => {
+    el.classList.toggle('active', el.id === `screen-${screen}`);
   });
-  
-  // Hide all screens
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  
-  // Show target screen
-  const targetScreen = document.getElementById(`screen-${screen}`);
-  if (targetScreen) {
-    targetScreen.classList.add('active');
-    targetScreen.focus();
-  }
-  
-  actions.navigate(screen);
-  actions.closeDrawer();
-  
-  // Initialize screen-specific logic
+
+  updateAppBar(screen);
+  store.set({ currentScreen: screen });
+
   switch (screen) {
-    case 'home':
-      initHome();
-      break;
-    case 'simulator':
-      initSimulator();
-      break;
-    case 'result':
-      initResult();
-      break;
-    case 'history':
-      initHistory();
-      break;
-    case 'performance':
-      initPerformance();
-      break;
-    case 'settings':
-      initSettings();
-      break;
+    case 'home':        initHome(); break;
+    case 'simulator':   initSimulator(); break;
+    case 'result':      initResult(); break;
+    case 'history':     initHistory(); break;
+    case 'performance': initPerformance(); break;
+    case 'settings':    initSettings(); break;
   }
-  
-  // Scroll to top
+
   window.scrollTo(0, 0);
 }
 
+function updateAppBar(screen) {
+  const meta = SCREEN_META[screen] || SCREEN_META.home;
+  document.getElementById('app-bar-eyebrow').textContent = meta.eyebrow;
+  document.getElementById('app-bar-title').textContent = meta.title;
+
+  document.getElementById('btn-back').hidden = screen === 'home';
+  document.getElementById('app-bar-mark').hidden = screen !== 'home';
+  document.getElementById('btn-settings').hidden = screen !== 'home';
+  document.body.dataset.screen = screen;
+}
+
+function handleBack() {
+  if (store.state.currentScreen === 'simulator' && store.state.session) {
+    actions.openModal('exit');
+    return;
+  }
+  go('home');
+}
+
+/* ------------------------------------------------------------------ */
+/* UI wiring                                                           */
+/* ------------------------------------------------------------------ */
+
 function setupUI() {
-  // Drawer
-  const btnMenu = document.getElementById('btn-menu');
-  const drawer = document.getElementById('drawer');
-  const backdrop = document.getElementById('drawer-backdrop');
-  
-  btnMenu.addEventListener('click', () => {
-    const isOpen = drawer.classList.toggle('open');
-    backdrop.classList.toggle('visible', isOpen);
-    btnMenu.setAttribute('aria-expanded', isOpen);
-    actions.toggleDrawer();
+  document.getElementById('btn-back').addEventListener('click', handleBack);
+
+  // Exit simulator confirmation
+  document.getElementById('btn-exit-cancel').addEventListener('click', () => actions.closeModal());
+  document.getElementById('btn-exit-confirm').addEventListener('click', () => {
+    actions.closeModal();
+    go('home');
+    actions.showToast('Simulado em espera. Toque em começar para reiniciar.', 'info');
   });
-  
-  backdrop.addEventListener('click', () => {
-    drawer.classList.remove('open');
-    backdrop.classList.remove('visible');
-    btnMenu.setAttribute('aria-expanded', 'false');
-    actions.closeDrawer();
+  document.querySelector('#modal-exit .modal-close').addEventListener('click', () => actions.closeModal());
+  document.getElementById('modal-exit').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) actions.closeModal();
   });
-  
-  // Drawer links
-  document.querySelectorAll('.drawer-item').forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const route = link.dataset.route;
-      window.location.hash = route;
-    });
-  });
-  
+
   // Theme toggle
   document.getElementById('btn-theme').addEventListener('click', toggleTheme);
-  
-  // Settings button
-  document.getElementById('btn-settings').addEventListener('click', () => {
-    window.location.hash = 'settings';
+
+  // Settings shortcut
+  document.getElementById('btn-settings').addEventListener('click', () => actions.navigate('settings'));
+
+  // Every element with data-route navigates (quick cards, links)
+  document.querySelectorAll('[data-route]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      actions.navigate(link.dataset.route);
+    });
   });
-  
-  // Toast dismiss
+
+  // Toasts
   document.getElementById('toast-container').addEventListener('click', (e) => {
     if (e.target.classList.contains('toast-dismiss')) {
       const toast = e.target.closest('.toast');
-      if (toast) {
-        const id = parseInt(toast.dataset.id);
-        actions.dismissToast(id);
-      }
+      if (toast) actions.dismissToast(Number(toast.dataset.id));
     }
   });
-  
-  // Install button
-  document.getElementById('btn-install').addEventListener('click', installApp);
-  document.getElementById('btn-install-dismiss').addEventListener('click', dismissInstall);
-  
-  // Keyboard: Escape closes drawer/modals
+
+  // Install service-worker prompt
+  document.getElementById('btn-install')?.addEventListener('click', installApp);
+  document.getElementById('btn-install-dismiss')?.addEventListener('click', dismissInstall);
+
+  // Escape: close any open dialog
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (drawer.classList.contains('open')) {
-        drawer.classList.remove('open');
-        backdrop.classList.remove('visible');
-        btnMenu.setAttribute('aria-expanded', 'false');
-        actions.closeDrawer();
-      }
-      if (store.state.modalOpen) actions.closeModal();
-    }
+    if (e.key !== 'Escape') return;
+    if (store.state.modalOpen) actions.closeModal();
   });
+
+  // Keep store.modalOpen in sync when a dialog closes natively
+  document.querySelectorAll('dialog.modal').forEach(dialog => {
+    dialog.addEventListener('close', () => {
+      if (store.state.modalOpen) store.set({ modalOpen: null });
+    });
+  });
+
+  // Soft shadow on the app bar after scrolling
+  const bar = document.getElementById('app-bar');
+  const onScroll = () => bar.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 }
 
 function toggleTheme() {
-  const current = store.state.theme;
-  const themes = ['system', 'light', 'dark'];
-  const next = themes[(themes.indexOf(current) + 1) % themes.length];
+  const order = ['system', 'light', 'dark'];
+  const next = order[(order.indexOf(store.state.theme) + 1) % order.length];
   actions.setTheme(next);
   document.documentElement.dataset.theme = next;
-  
-  // Update icon
+  syncThemeIcon();
+  actions.showToast(
+    next === 'system' ? 'Tema do sistema' : next === 'dark' ? 'Tema escuro' : 'Tema claro',
+    'info'
+  );
+}
+
+function syncThemeIcon() {
   const btn = document.getElementById('btn-theme');
-  btn.querySelector('.icon-sun').style.display = next === 'dark' ? 'block' : 'none';
-  btn.querySelector('.icon-moon').style.display = next === 'light' ? 'block' : 'none';
+  const theme = document.documentElement.dataset.theme;
+  const dark = theme === 'dark' ||
+    (theme !== 'light' && theme !== 'high-contrast' &&
+      (window.matchMedia?.('(prefers-color-scheme: dark)')?.matches ?? false));
+
+  const meta = document.getElementById('meta-theme-color');
+  if (meta) {
+    meta.content = theme === 'high-contrast' ? '#000000' : dark ? '#0b0d12' : '#f4f5f8';
+  }
+
+  if (!btn) return;
+  const sun = btn.querySelector('.icon-sun');
+  const moon = btn.querySelector('.icon-moon');
+  if (sun) sun.style.display = dark ? 'block' : 'none';
+  if (moon) moon.style.display = dark ? 'none' : 'block';
+}
+
+/* ------------------------------------------------------------------ */
+/* Persistence                                                         */
+/* ------------------------------------------------------------------ */
+
+function setupPersistence() {
+  store.subscribe((prop) => {
+    if (prop === 'history') {
+      clearTimeout(historyTimer);
+      historyTimer = setTimeout(() => storage.saveHistory(store.state.history), 150);
+    }
+    if (SETTING_KEYS.includes(prop)) {
+      clearTimeout(settingsTimer);
+      settingsTimer = setTimeout(persistSettings, 400);
+    }
+  });
+}
+
+function persistSettings() {
+  const settings = Object.fromEntries(SETTING_KEYS.map(key => [key, store.state[key]]));
+  storage.saveSettings(settings);
 }
 
 function handleVisibilityChange() {
-  // Could persist timer state here if needed
-  if (document.hidden && store.state.currentScreen === 'simulator') {
-    // App backgrounded - timer continues via Date.now()
-  }
+  // Timer uses Date.now(), so it keeps correct while backgrounded.
 }
 
-// Install Prompt
+/* ------------------------------------------------------------------ */
+/* PWA install                                                         */
+/* ------------------------------------------------------------------ */
+
 function setupInstallPrompt() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    const dismissed = store.state.installDismissed;
-    if (!dismissed) {
-      setTimeout(() => showInstallBanner(), 10000);
+    if (!store.state.installDismissed) {
+      setTimeout(showInstallBanner, 12000);
     }
   });
-  
+
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
-    document.getElementById('install-banner').classList.add('hidden');
+    document.getElementById('install-banner')?.classList.add('hidden');
     storage.setInstallDismissed(true);
     actions.showToast('App instalado com sucesso!', 'success');
   });
@@ -243,35 +295,31 @@ function setupInstallPrompt() {
 
 function showInstallBanner() {
   if (deferredPrompt && !store.state.installDismissed) {
-    document.getElementById('install-banner').classList.remove('hidden');
+    document.getElementById('install-banner')?.classList.remove('hidden');
   }
 }
 
 async function installApp() {
   if (!deferredPrompt) return;
-  
   deferredPrompt.prompt();
   const { outcome } = await deferredPrompt.userChoice;
-  
-  if (outcome === 'accepted') {
-    actions.showToast('Instalando...', 'info');
-  }
-  
+  if (outcome === 'accepted') actions.showToast('Instalando...', 'info');
   deferredPrompt = null;
-  document.getElementById('install-banner').classList.add('hidden');
+  document.getElementById('install-banner')?.classList.add('hidden');
 }
 
 async function dismissInstall() {
-  document.getElementById('install-banner').classList.add('hidden');
+  document.getElementById('install-banner')?.classList.add('hidden');
   await storage.setInstallDismissed(true);
   actions.setInstallPrompt(null);
 }
 
-// Toast system
+/* ------------------------------------------------------------------ */
+/* Toasts                                                              */
+/* ------------------------------------------------------------------ */
+
 store.subscribe((prop) => {
-  if (prop === 'toastQueue') {
-    renderToasts();
-  }
+  if (prop === 'toastQueue') renderToasts();
 });
 
 function renderToasts() {
@@ -287,7 +335,7 @@ function renderToasts() {
 }
 
 // Export for debugging
-window.SimuladoApp = { store, actions, utils };
+window.SimuladoApp = { store, actions, utils, syncThemeIcon };
 
 // Start
 initApp().catch(console.error);

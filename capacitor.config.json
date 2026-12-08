@@ -9,7 +9,7 @@
     "SplashScreen": {
       "launchShowDuration": 1200,
       "launchAutoHide": true,
-      "backgroundColor": "#0066CC",
+      "backgroundColor": "#2563eb",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false,
       "splashFullScreen": true,
@@ -17,11 +17,11 @@
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#0066CC"
+      "backgroundColor": "#2563eb"
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_icon",
-      "iconColor": "#0066CC"
+      "iconColor": "#2563eb"
     }
   }
 }

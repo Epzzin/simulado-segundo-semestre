@@ -87,7 +87,7 @@ async function idbClear(storeName) {
 // Settings (localStorage for simplicity, synced to IDB)
 const SETTINGS_KEY = 'simulado_settings_v1';
 const HISTORY_KEY = 'simulado_history_v1';
-const SUBJECTS_KEY = 'simulado_subjects_v1';
+const SUBJECTS_KEY = 'simulado_subjects_v2';
 
 export const storage = {
   // Settings

@@ -1,5 +1,7 @@
 /* State Management - Simple Proxy-based reactive store */
 
+import { storage } from './storage.js';
+
 export const createStore = (initialState = {}) => {
   const listeners = new Set();
   const state = new Proxy(initialState, {
@@ -76,6 +78,14 @@ export const initialState = {
 };
 
 export const store = createStore(initialState);
+
+// The router (app.js) registers itself here, so any module can call
+// actions.navigate('screen') and actually change the visible screen.
+// Before, navigate() only wrote to the store and the UI never changed.
+let navigateHandler = null;
+export function setNavigateHandler(fn) {
+  navigateHandler = fn;
+}
 
 // Derived state helpers
 export const selectors = {
@@ -201,7 +211,13 @@ export const actions = {
   setScoreSkip: (v) => store.set({ scoreSkip: v }),
   setScoreHint: (v) => store.set({ scoreHint: v }),
 
-  setSubjects: (subjects) => store.set({ subjects, selectedSubjects: Object.keys(subjects) }),
+  setSubjects: (subjects) => {
+    // Só matérias com banco de questões válido entram na seleção.
+    const valid = Object.fromEntries(
+      Object.entries(subjects || {}).filter(([, s]) => s && Array.isArray(s.questions))
+    );
+    store.set({ subjects: valid, selectedSubjects: Object.keys(valid) });
+  },
   toggleSubject: (id) => {
     const sel = [...store.state.selectedSubjects];
     const idx = sel.indexOf(id);
@@ -214,11 +230,21 @@ export const actions = {
     store.set({ selectedSubjects: enabled ? all : [] });
   },
 
-  navigate: (screen) => store.set({ currentScreen: screen }),
+  navigate: (screen) => {
+    if (navigateHandler) navigateHandler(screen);
+    else store.set({ currentScreen: screen });
+  },
   toggleDrawer: () => store.set({ drawerOpen: !store.state.drawerOpen }),
   closeDrawer: () => store.set({ drawerOpen: false }),
-  openModal: (name) => store.set({ modalOpen: name }),
-  closeModal: () => store.set({ modalOpen: null }),
+  openModal: (name) => {
+    const dialog = document.getElementById(`modal-${name}`);
+    if (dialog && !dialog.open) dialog.showModal();
+    store.set({ modalOpen: name });
+  },
+  closeModal: () => {
+    document.querySelectorAll('dialog.modal[open]').forEach(d => d.close());
+    store.set({ modalOpen: null });
+  },
 
   showToast: (message, type = 'info') => {
     const id = Date.now() + Math.random();
@@ -231,22 +257,29 @@ export const actions = {
   dismissInstall: () => store.set({ installDismissed: true }),
 
   startSession: (config) => {
-    const { shuffle, timer, qty } = config;
+    const { shuffle = true, timer = true, qty = 'all' } = config || {};
     const selectedIds = store.state.selectedSubjects;
     let questions = [];
+
     selectedIds.forEach(id => {
-      const subjQuestions = store.state.subjects[id]?.questions || [];
-      questions.push(...subjQuestions.map(q => ({ ...q, materia: id })));
+      const subj = store.state.subjects[id];
+      if (!subj?.questions?.length) return;
+      questions.push(...subj.questions.map(q => ({ ...q, materia: id })));
     });
+
+    if (!questions.length) {
+      actions.showToast('Nenhuma questão disponível. Selecione outra matéria.', 'warning');
+      return false;
+    }
 
     if (shuffle) questions = shuffleArray(questions);
 
     if (qty !== 'all') {
-      const perSubject = parseInt(qty) || 5;
       if (qty === 'random') {
-        const total = Math.floor(Math.random() * 11) + 10; // 10-20
+        const total = Math.min(questions.length, Math.floor(Math.random() * 11) + 10);
         questions = questions.slice(0, total);
       } else {
+        const perSubject = parseInt(qty) || 5;
         const bySubject = {};
         questions.forEach(q => {
           if (!bySubject[q.materia]) bySubject[q.materia] = [];
@@ -256,12 +289,21 @@ export const actions = {
       }
     }
 
+    if (!questions.length) {
+      actions.showToast('Não foi possível montar o simulado.', 'error');
+      return false;
+    }
+
+    // Only subjects that really have questions in this session.
+    const sessionSubjects = [...new Set(questions.map(q => q.materia))];
+
     const session = {
       id: `sim-${Date.now()}`,
       date: new Date().toISOString(),
-      subjects: selectedIds,
+      subjects: sessionSubjects,
       shuffle,
       qty,
+      timer,
       questions,
       startedAt: Date.now()
     };
@@ -275,6 +317,8 @@ export const actions = {
       hintsUsed: new Set(),
       skippedQuestions: new Set()
     });
+
+    return true;
   },
 
   answerQuestion: (questionId, answerLetter, time, usedHint = false, skipped = false) => {
@@ -334,9 +378,17 @@ export const actions = {
     store.set({ hintsUsed: newHints });
   },
 
-  saveSession: () => {
+  saveSession: ({ silent = false, redirect = true } = {}) => {
     const { session, answers, totalTime, hintsUsed, skippedQuestions, scoreCorrect, scoreWrong, scoreSkip, scoreHint } = store.state;
-    if (!session) return;
+    if (!session) return null;
+
+    if (session.saved) {
+      if (!silent) actions.showToast('Este simulado já está no histórico', 'info');
+      return null;
+    }
+
+    // Marca antes de gravar para impedir duplicata em duplo toque.
+    store.set({ session: { ...session, saved: true } });
 
     const scoreData = calculateScore({
       ...store.state,
@@ -353,6 +405,7 @@ export const actions = {
 
     const historyEntry = {
       ...session,
+      saved: true,
       answers,
       totalTime,
       hintsUsed: Array.from(hintsUsed),
@@ -363,16 +416,25 @@ export const actions = {
 
     const history = [historyEntry, ...store.state.history].slice(0, 500);
     store.set({ history, statsCache: null });
-    actions.showToast(`Simulado salvo! Nota: ${scoreData?.score ?? '—'}`, 'success');
-    actions.navigate('history');
+    storage.saveHistory(history);
+
+    if (!silent) {
+      actions.showToast(`Simulado salvo! Nota: ${scoreData?.score ?? '—'}`, 'success');
+    }
+    if (!silent && redirect) actions.navigate('history');
+
+    return historyEntry;
   },
 
   deleteHistoryEntry: (id) => {
-    store.set({ history: store.state.history.filter(h => h.id !== id), statsCache: null });
+    const history = store.state.history.filter(h => h.id !== id);
+    store.set({ history, statsCache: null });
+    storage.saveHistory(history);
   },
 
   clearHistory: () => {
     store.set({ history: [], statsCache: null });
+    storage.clearHistory();
     actions.showToast('Histórico limpo', 'info');
   },
 
@@ -408,8 +470,12 @@ export const actions = {
       id: `sim-${Date.now()}`,
       date: new Date().toISOString(),
       questions: errorQuestions,
-      retryOf: session.id
+      retryOf: session.id,
+      startedAt: Date.now(),
+      saved: false
     };
+    delete newSession.score;
+    delete newSession.scoreDetails;
     store.set({
       session: newSession,
       currentQuestionIndex: 0,

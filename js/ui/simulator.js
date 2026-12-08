@@ -10,9 +10,15 @@ let bound = false;
 let unsubscribe = null;
 
 export function initSimulator() {
-  // Show timer based on settings
+  const session = store.state.session;
+  if (!session?.questions?.length) {
+    actions.navigate('home');
+    return;
+  }
+
+  // Per-session timer option (falls back to the saved preference)
   const timerEl = document.getElementById('sim-timer');
-  timerEl.hidden = !store.state.showTimer;
+  timerEl.hidden = !(session.timer ?? store.state.showTimer);
 
   // Render first question
   renderQuestion();
@@ -51,7 +57,7 @@ export function initSimulator() {
       renderQuestion();
     }
     if (prop === 'showTimer') {
-      timerEl.hidden = !store.state.showTimer;
+      timerEl.hidden = !(store.state.session?.timer ?? store.state.showTimer);
     }
   });
 
@@ -191,10 +197,10 @@ function renderQuestion() {
 
 function startTimer() {
   if (timerInterval) clearInterval(timerInterval);
-  if (!store.state.showTimer) return;
 
   const session = store.state.session;
   if (!session) return;
+  if (!(session.timer ?? store.state.showTimer)) return;
 
   const startTime = session.startedAt;
   timerInterval = setInterval(() => {
@@ -251,8 +257,9 @@ function useHint() {
 }
 
 function skipQuestion() {
-  const { session, currentQuestionIndex } = store.state;
+  const { session, currentQuestionIndex, answers } = store.state;
   if (!session) return;
+  if (answers[currentQuestionIndex]) return;
 
   const question = session.questions[currentQuestionIndex];
   const time = getElapsedTime();
@@ -265,8 +272,9 @@ function skipQuestion() {
 }
 
 function confirmAnswer() {
-  const { session, currentQuestionIndex } = store.state;
+  const { session, currentQuestionIndex, answers } = store.state;
   if (!session) return;
+  if (answers[currentQuestionIndex]) return;
 
   const checked = document.querySelector('.alternative input:checked');
   if (!checked) {
@@ -327,6 +335,9 @@ function showFeedback(question, userAnswer, correct, skipped) {
   // Full explanation
   full.innerHTML = scoring.getFullExplanation(question);
 
+  const isLast = store.state.currentQuestionIndex >= store.state.session.questions.length - 1;
+  document.getElementById('btn-next').textContent = isLast ? 'Ver resultado' : 'Próxima';
+
   overlay.classList.remove('hidden');
   overlay.querySelector('.feedback-content').focus();
 }
@@ -336,13 +347,12 @@ function nextQuestion() {
   if (!session) return;
 
   if (currentQuestionIndex < session.questions.length - 1) {
+    // store.set dispara a subscription e renderiza a próxima questão.
     actions.nextQuestion();
-    renderQuestion();
   } else {
-    // Finished
+    // Finished — the router opens the result screen (and it autosaves).
     stopTimer();
     actions.navigate('result');
-    import('./result.js').then(m => m.initResult());
   }
 }
 

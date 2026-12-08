@@ -14,7 +14,15 @@ export function initResult() {
     return;
   }
 
+  // Autosave: finishing a simulado never loses the score, even if the app
+  // is closed right after. saveSession() ignores repeated calls.
+  const wasSaved = !!store.state.session?.saved;
+  if (!wasSaved) {
+    actions.saveSession({ silent: true, redirect: false });
+  }
+
   renderResult(scoreData);
+  syncSavedState();
 
   if (!bound) {
     bound = true;
@@ -28,6 +36,12 @@ function renderResult(scoreData) {
   const circle = document.getElementById('score-circle');
   scoreEl.textContent = scoreData.score.toFixed(1);
   circle.style.background = `conic-gradient(${getScoreColor(scoreData.score)} ${scoreData.percentage}%, var(--border) ${scoreData.percentage}%)`;
+  circle.setAttribute('aria-label', `Nota final ${scoreData.score.toFixed(1)} de 10`);
+
+  const title = scoreData.score >= 7 ? 'Mandou bem!' : scoreData.score >= 5 ? 'Quase lá' : 'Vamos revisar';
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-sub').textContent =
+    `${scoreData.correct} de ${store.state.session?.questions?.length || 0} acertos · ${scoreData.percentage}% de aproveitamento`;
 
   // Stats grid
   const statsGrid = document.getElementById('stats-grid');
@@ -95,14 +109,25 @@ function getScoreColor(score) {
   return 'var(--error)';
 }
 
+function syncSavedState() {
+  const saved = !!store.state.session?.saved;
+  const pill = document.getElementById('result-saved');
+  const btn = document.getElementById('btn-save-history');
+  if (pill) pill.hidden = !saved;
+  if (btn) {
+    btn.disabled = saved;
+    btn.textContent = saved ? 'Salvo no histórico' : 'Salvar no histórico';
+  }
+}
+
 function setupEventListeners() {
-  document.getElementById('btn-review').addEventListener('click', showReview);
+  document.getElementById('btn-review').addEventListener('click', () => showReview());
   document.getElementById('btn-retry-errors').addEventListener('click', () => actions.retryErrors());
-  document.getElementById('btn-save-history').addEventListener('click', () => actions.saveSession());
-  document.getElementById('btn-new-sim').addEventListener('click', () => {
-    actions.navigate('home');
-    import('./home.js').then(m => m.initHome());
+  document.getElementById('btn-save-history').addEventListener('click', () => {
+    actions.saveSession({ redirect: false });
+    syncSavedState();
   });
+  document.getElementById('btn-new-sim').addEventListener('click', () => actions.navigate('home'));
 }
 
 export function showReview(sessionData, answersData) {

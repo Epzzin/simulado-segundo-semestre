@@ -7,6 +7,7 @@ import { utils } from '../utils.js';
 let bound = false;
 
 export function initHistory() {
+  populateFilters();
   renderHistory();
 
   if (!bound) {
@@ -22,7 +23,15 @@ function renderHistory() {
   const filters = getFilters();
   
   const history = selectors.getFilteredHistory(store.state, filters);
-  
+
+  const summary = document.getElementById('history-summary');
+  if (summary) {
+    const all = store.state.history.length;
+    summary.textContent = all
+      ? `${history.length} de ${all} ${all === 1 ? 'simulado' : 'simulados'}`
+      : 'Nenhum simulado salvo';
+  }
+
   if (!history.length) {
     list.innerHTML = '';
     empty.hidden = false;
@@ -32,13 +41,17 @@ function renderHistory() {
   empty.hidden = true;
   
   list.innerHTML = history.map(session => {
-    const scoreClass = getScoreClass(session.score);
+    const score = Number(session.score) || 0;
+    const scoreClass = getScoreClass(score);
     const date = utils.formatDate(session.date);
     const relative = utils.formatRelative(session.date);
-    const subjects = session.subjects.map(id => {
-      const subj = store.state.subjects[id];
-      return subj?.icone + ' ' + (subj?.nome || id);
-    }).join(', ');
+    const subjects = (session.subjects || [])
+      .filter(id => store.state.subjects[id])
+      .map(id => {
+        const subj = store.state.subjects[id];
+        return `${subj.icone || '📚'} ${subj.nome || id}`;
+      })
+      .join(', ') || 'Simulado';
     
     const details = session.scoreDetails ? `
       <div class="history-detail-row"><span class="history-detail-label">Acertos</span><span class="history-detail-value">${session.scoreDetails.correct}</span></div>
@@ -46,18 +59,18 @@ function renderHistory() {
       <div class="history-detail-row"><span class="history-detail-label">Pulados</span><span class="history-detail-value">${session.scoreDetails.skipped}</span></div>
       <div class="history-detail-row"><span class="history-detail-label">Dicas usadas</span><span class="history-detail-value">${session.scoreDetails.hintsUsed}</span></div>
       <div class="history-detail-row"><span class="history-detail-label">Tempo total</span><span class="history-detail-value">${utils.formatLongTime(session.scoreDetails.totalTime)}</span></div>
-      <div class="history-detail-row"><span class="history-detail-label">Tempo médio</span><span class="history-detail-value">${utils.formatTime(session.scoreDetails.avgTime)}s</span></div>
+      <div class="history-detail-row"><span class="history-detail-label">Tempo médio</span><span class="history-detail-value">${utils.formatTime(session.scoreDetails.avgTime)}</span></div>
     ` : '';
     
     return `
       <li class="history-item" data-id="${session.id}">
-        <header class="history-item-header">
+        <header class="history-item-header" role="button" tabindex="0" aria-expanded="false">
           <div class="history-meta">
             <span class="history-date">${date} <small>(${relative})</small></span>
             <span class="history-subjects">${subjects}</span>
           </div>
           <div class="history-score">
-            <span class="value ${scoreClass}">${session.score.toFixed(1)}</span>
+            <span class="value ${scoreClass}">${score.toFixed(1)}</span>
             <span class="label">/ 10</span>
           </div>
         </header>
@@ -74,9 +87,17 @@ function renderHistory() {
   
   // Add click listeners for expandable items
   list.querySelectorAll('.history-item-header').forEach(header => {
-    header.addEventListener('click', () => {
-      const item = header.closest('.history-item');
-      item.classList.toggle('open');
+    const item = header.closest('.history-item');
+    const toggle = () => {
+      const open = item.classList.toggle('open');
+      header.setAttribute('aria-expanded', String(open));
+    };
+    header.addEventListener('click', toggle);
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
     });
   });
   
@@ -112,13 +133,17 @@ function getFilters() {
   };
 }
 
-function setupFilters() {
-  // Populate subject filter
+function populateFilters() {
   const select = document.getElementById('filter-subject');
-  const subjects = store.state.subjects;
-  select.innerHTML = '<option value="">Todas as matérias</option>' + 
-    Object.values(subjects).map(s => `<option value="${s.id}">${s.icone} ${s.nome}</option>`).join('');
-  
+  if (!select) return;
+  const current = select.value;
+  const subjects = Object.values(store.state.subjects || {}).filter(s => s?.id && s?.nome);
+  select.innerHTML = '<option value="">Todas as matérias</option>' +
+    subjects.map(s => `<option value="${s.id}">${utils.escapeHtml(`${s.icone || '📚'} ${s.nome}`)}</option>`).join('');
+  if (current && subjects.some(s => s.id === current)) select.value = current;
+}
+
+function setupFilters() {
   document.getElementById('filter-subject').addEventListener('change', renderHistory);
   document.getElementById('filter-period').addEventListener('change', renderHistory);
 }

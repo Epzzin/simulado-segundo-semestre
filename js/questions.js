@@ -10,16 +10,17 @@ const QUESTION_FILES = [
 ];
 
 export async function loadAllQuestions() {
-  const subjects = {};
-  
-  // Load subjects metadata
+  // Metadata lives in its own variable: storing it as a key of `subjects`
+  // made the home screen render a 7th empty subject card.
+  let metadata = {};
   try {
     const subjectsRes = await fetch('./data/subjects.json');
-    subjects.metadata = await subjectsRes.json();
+    metadata = await subjectsRes.json();
   } catch (e) {
     console.error('Failed to load subjects metadata:', e);
-    subjects.metadata = {};
   }
+
+  const subjects = {};
 
   // Load each question bank
   for (const id of QUESTION_FILES) {
@@ -27,10 +28,9 @@ export async function loadAllQuestions() {
       const res = await fetch(`./data/questions_${id}.json`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const questions = await res.json();
-      
-      // Add metadata to each question
+
       subjects[id] = {
-        ...subjects.metadata[id],
+        ...metadata[id],
         id,
         questions: questions.map(q => ({
           ...q,
@@ -40,7 +40,7 @@ export async function loadAllQuestions() {
     } catch (e) {
       console.error(`Failed to load questions for ${id}:`, e);
       subjects[id] = {
-        ...subjects.metadata[id],
+        ...metadata[id],
         id,
         questions: []
       };
@@ -52,13 +52,15 @@ export async function loadAllQuestions() {
 
 // For offline/cache-first loading
 export async function loadQuestionsCached() {
-  // Try cache first (localStorage)
-  const cached = localStorage.getItem('simulado_questions_cache_v1');
+  // v2: a v1 guardava `metadata` junto das matérias (card fantasma).
+  const cached = localStorage.getItem('simulado_questions_cache_v2');
   if (cached) {
     try {
       const { timestamp, data } = JSON.parse(cached);
+      const valid = data && Object.values(data).length > 0 &&
+        Object.values(data).every(s => Array.isArray(s?.questions));
       // Cache valid for 7 days
-      if (Date.now() - timestamp < 7 * 24 * 60 * 60 * 1000) {
+      if (valid && Date.now() - timestamp < 7 * 24 * 60 * 60 * 1000) {
         return data;
       }
     } catch {}
@@ -66,13 +68,17 @@ export async function loadQuestionsCached() {
 
   // Fetch fresh
   const data = await loadAllQuestions();
-  
-  // Cache it
+
+  // Cache only a complete bank (a transient failure should retry next load).
   try {
-    localStorage.setItem('simulado_questions_cache_v1', JSON.stringify({
-      timestamp: Date.now(),
-      data
-    }));
+    const complete = Object.values(data).length > 0 &&
+      Object.values(data).every(s => s?.questions?.length);
+    if (complete) {
+      localStorage.setItem('simulado_questions_cache_v2', JSON.stringify({
+        timestamp: Date.now(),
+        data
+      }));
+    }
   } catch {}
 
   return data;

@@ -2,7 +2,6 @@
 
 import { store, actions } from '../state.js';
 import { storage } from '../storage.js';
-import { utils } from '../utils.js';
 
 let bound = false;
 
@@ -19,7 +18,8 @@ function loadSettingsToForm() {
   const state = store.state;
   
   // Visual
-  document.querySelector(`input[name="theme"][value="${state.theme}"]`).checked = true;
+  const themeRadio = document.querySelector(`input[name="theme"][value="${state.theme}"]`);
+  if (themeRadio) themeRadio.checked = true;
   document.getElementById('setting-font').value = state.fontFamily;
   document.getElementById('setting-font-size').value = state.fontSize;
   document.getElementById('font-size-value').textContent = `${state.fontSize}px`;
@@ -44,8 +44,6 @@ function loadSettingsToForm() {
 }
 
 function setupEventListeners() {
-  const form = document.getElementById('form-settings');
-  
   // Theme
   form.querySelectorAll('input[name="theme"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
@@ -90,22 +88,27 @@ function setupEventListeners() {
   document.getElementById('setting-high-contrast').addEventListener('change', (e) => {
     actions.setHighContrast(e.target.checked);
     document.documentElement.dataset.theme = e.target.checked ? 'high-contrast' : store.state.theme;
+    window.SimuladoApp?.syncThemeIcon?.();
   });
-  document.getElementById('setting-focus-visible').addEventListener('change', (e) => actions.setFocusVisible(e.target.checked));
-  document.getElementById('setting-screen-reader').addEventListener('change', (e) => actions.setScreenReader(e.target.checked));
+  document.getElementById('setting-focus-visible').addEventListener('change', (e) => {
+    actions.setFocusVisible(e.target.checked);
+    document.documentElement.dataset.focusVisible = e.target.checked ? 'true' : 'false';
+  });
+  document.getElementById('setting-screen-reader').addEventListener('change', (e) => {
+    actions.setScreenReader(e.target.checked);
+    document.documentElement.dataset.screenReader = e.target.checked ? 'true' : 'false';
+  });
   
   // Data buttons
   document.getElementById('btn-export-backup').addEventListener('click', exportBackup);
   document.getElementById('btn-import-backup').addEventListener('click', () => document.getElementById('file-import').click());
   document.getElementById('file-import').addEventListener('change', importBackup);
   document.getElementById('btn-clear-history').addEventListener('click', clearHistory);
-  
-  // Save all settings on any change
-  form.addEventListener('change', debounce(saveAllSettings, 500));
 }
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
+  window.SimuladoApp?.syncThemeIcon?.();
 }
 
 function applyFontFamily(font) {
@@ -115,27 +118,6 @@ function applyFontFamily(font) {
 
 function applyFontSize(size) {
   document.documentElement.dataset.fontSize = size;
-}
-
-async function saveAllSettings() {
-  const settings = {
-    theme: store.state.theme,
-    fontFamily: store.state.fontFamily,
-    fontSize: store.state.fontSize,
-    reduceMotion: store.state.reduceMotion,
-    focusVisible: store.state.focusVisible,
-    screenReader: store.state.screenReader,
-    highContrast: store.state.highContrast,
-    shuffleDefault: store.state.shuffleDefault,
-    showTimer: store.state.showTimer,
-    soundEnabled: store.state.soundEnabled,
-    vibrateEnabled: store.state.vibrateEnabled,
-    scoreCorrect: store.state.scoreCorrect,
-    scoreWrong: store.state.scoreWrong,
-    scoreSkip: store.state.scoreSkip,
-    scoreHint: store.state.scoreHint
-  };
-  await storage.saveSettings(settings);
 }
 
 async function exportBackup() {
@@ -170,15 +152,6 @@ async function importBackup(e) {
 function clearHistory() {
   if (!confirm('Tem certeza? Isso apaga TODO o histórico permanentemente.')) return;
   if (!confirm('Confirma novamente? Não há como desfazer.')) return;
-  
-  actions.clearHistory();
-  actions.showToast('Histórico limpo', 'info');
-}
 
-function debounce(fn, ms) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
+  actions.clearHistory();
 }
