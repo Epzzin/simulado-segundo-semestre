@@ -1,0 +1,151 @@
+/* Design Tokens - Simulado 2º Semestre */
+:root {
+  /* Cores Base */
+  --bg: #fafafa;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f5f5f5;
+  --fg: #1a1a1a;
+  --fg-muted: #666;
+  --fg-subtle: #999;
+
+  /* Brand */
+  --primary: #0066cc;
+  --primary-hover: #0052a3;
+  --primary-light: #e6f0fa;
+  --primary-focus: rgba(0, 102, 204, 0.25);
+
+  /* Semantic */
+  --success: #166534;
+  --success-bg: #dcfce7;
+  --success-border: #86efac;
+  --error: #991b1b;
+  --error-bg: #fee2e2;
+  --error-border: #fca5a5;
+  --warning: #854d0e;
+  --warning-bg: #fef3c7;
+  --warning-border: #fcd34d;
+  --info: #1e40af;
+  --info-bg: #dbeafe;
+  --info-border: #93c5fd;
+
+  /* Borders & Shadows */
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --font-family: var(--font-sans);
+
+  --text-xs: 0.7rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Transitions */
+  --transition-fast: 100ms ease;
+  --transition: 150ms ease;
+  --transition-slow: 250ms ease;
+
+  /* Z-index */
+  --z-dropdown: 100;
+  --z-modal: 200;
+  --z-toast: 300;
+  --z-tooltip: 400;
+
+  /* Breakpoints */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+
+  /* Layout */
+  --header-h: 56px;
+  --drawer-w: 280px;
+  --max-content: 720px;
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px var(--primary-focus);
+}
+
+/* Dark Mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0a0a;
+    --bg-elevated: #171717;
+    --bg-hover: #1f1f1f;
+    --fg: #fafafa;
+    --fg-muted: #a3a3a3;
+    --fg-subtle: #737373;
+    --primary: #60a5fa;
+    --primary-hover: #93c5fd;
+    --primary-light: #1e3a5f;
+    --primary-focus: rgba(96, 165, 250, 0.3);
+    --border: #272727;
+    --border-strong: #404040;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.4), 0 4px 6px rgba(0,0,0,0.3);
+    --success-bg: #064e2a;
+    --success-border: #166534;
+    --error-bg: #7f1d1d;
+    --error-border: #991b1b;
+    --warning-bg: #78350f;
+    --warning-border: #854d0e;
+    --info-bg: #1e3a5f;
+    --info-border: #1e40af;
+  }
+}
+
+/* Tema Forçado */
+[data-theme="light"] {
+  --bg: #fafafa; --bg-elevated: #fff; --fg: #1a1a1a; --fg-muted: #666;
+  --primary: #0066cc; --border: #e5e5e5;
+}
+[data-theme="dark"] {
+  --bg: #0a0a0a; --bg-elevated: #171717; --fg: #fafafa; --fg-muted: #a3a3a3;
+  --primary: #60a5fa; --border: #272727;
+}
+[data-theme="high-contrast"] {
+  --bg: #000; --bg-elevated: #000; --fg: #fff; --fg-muted: #fff; --fg-subtle: #ccc;
+  --primary: #ff0; --primary-hover: #ff0; --primary-light: #330;
+  --border: #fff; --border-strong: #fff;
+  --shadow: 0 0 0 1px #fff;
+  --focus-ring: 0 0 0 3px #ff0;
+  --success: #0f0; --error: #f00; --warning: #ff0; --info: #0ff;
+}

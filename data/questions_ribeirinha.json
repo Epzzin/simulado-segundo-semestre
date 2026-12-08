@@ -1,0 +1,153 @@
+[
+  {
+    "id": "ribeirinha-1",
+    "materia": "ribeirinha",
+    "enunciado": "Durante uma visita domiciliar em uma comunidade ribeirinha, o técnico de enfermagem identifica que as famílias utilizam água do rio para consumo sem tratamento. Qual orientação é mais adequada?",
+    "alternativas": [
+      { "letra": "A", "texto": "Incentivar o consumo direto da água, pois é natural." },
+      { "letra": "B", "texto": "Orientar sobre métodos simples de tratamento da água, como fervura e cloração." },
+      { "letra": "C", "texto": "Indicar apenas o uso de filtros industrializados." },
+      { "letra": "D", "texto": "Solicitar que a família se desloque para outra comunidade." }
+    ],
+    "correta": "B",
+    "explicacao": {
+      "correta": "B",
+      "justificativa": "Fervura (1 min após bolhas) e cloração (hipoclorito de sódio 2,5% - 2 gotas/L, 30 min) são métodos simples, eficazes, de baixo custo e culturalmente aceitos para tratamento de água em comunidades ribeirinhas. Previnem doenças de veiculação hídrica (cólera, hepatite A, febre tifoide, diagreias).",
+      "por_que_erradas": {
+        "A": "Água de rio sem tratamento contém patógenos (bactérias, vírus, parasitas). Consumo direto causa doenças.",
+        "C": "Filtros industrializados podem ser caros, de difícil acesso e manutenção. Não são a única opção viável.",
+        "D": "Deslocamento forçado viola direitos humanos, vínculo comunitário e não resolve o problema sanitário."
+      },
+      "referencia": "Ministério da Saúde - Vigilância da Qualidade da Água para Consumo Humano (Vigiagua); OMS - Guidelines for Drinking-water Quality."
+    },
+    "dificuldade": "facil",
+    "tags": ["água", "tratamento-domiciliar", "comunidades-ribeirinhas", "doenças-hídricas", "vigilância-sanitária"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Água de rio = NÃO potável sem tratamento.",
+      "Fervura e cloração = métodos simples, baratos, eficazes.",
+      "Pense em 'acessível e culturalmente aceito' para comunidades tradicionais."
+    ]
+  },
+  {
+    "id": "ribeirinha-2",
+    "materia": "ribeirinha",
+    "enunciado": "A atuação do técnico de enfermagem na comunidade ribeirinha deve considerar, principalmente:",
+    "alternativas": [
+      { "letra": "A", "texto": "A cultura, os saberes tradicionais e o modo de vida da população." },
+      { "letra": "B", "texto": "A substituição das práticas populares por orientações urbanas." },
+      { "letra": "C", "texto": "O encaminhamento imediato de todos os casos para a cidade." },
+      { "letra": "D", "texto": "A realização apenas de procedimentos técnicos." }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "A atenção à saúde em comunidades tradicionais (ribeirinhas, quilombolas, indígenas) deve ser culturalmente sensível. O respeito à cultura, saberes ancestrais, organização social e modo de vida é princípios da PNAISP (Política Nacional de Atenção Integral à Saúde dos Povos do Campo, Floresta e Águas) e da Equidade no SUS.",
+      "por_que_erradas": {
+        "B": "Substituir práticas populares é etnocídio cultural e gera desconfiança/adesão zero.",
+        "C": "Encaminhar todos os casos sobrecarrega a rede urbana e ignora a resolubilidade local.",
+        "D": "Apenas procedimentos técnicos é cuidado fragmentado, não integral (princípio do SUS)."
+      },
+      "referencia": "PNAISP (Portaria GM/MS 2.868/2011); SUS - Princípio da Equidade; OMS - Cultural Safety."
+    },
+    "dificuldade": "facil",
+    "tags": ["culturalidade", "povos-tradicionais", "equidade", "pnaisp", "atenção-integral"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Equidade = tratar desigualmente os desiguais (respeitar diferenças).",
+      "Povos tradicionais têm direito à saúde DIFERENCIADA (não igual).",
+      "Culturalidade = respeito + diálogo + integração saberes."
+    ]
+  },
+  {
+    "id": "ribeirinha-3",
+    "materia": "ribeirinha",
+    "enunciado": "Durante o atendimento em uma comunidade quilombola, o técnico de enfermagem deve adotar qual atitude?",
+    "alternativas": [
+      { "letra": "A", "texto": "Desconsiderar os saberes tradicionais, priorizando apenas o conhecimento científico." },
+      { "letra": "B", "texto": "Respeitar a cultura, a ancestralidade e escutar a comunidade." },
+      { "letra": "C", "texto": "Impor condutas sem diálogo." },
+      { "letra": "D", "texto": "Evitar perguntas sobre o modo de vida da comunidade." }
+    ],
+    "correta": "B",
+    "explicacao": {
+      "correta": "B",
+      "justificativa": "Comunidades quilombolas são povos tradicionais com direitos constitucionais (Art. 68 ADCT). O cuidado deve ser intercultural: respeito à ancestralidade, escuta qualificada, diálogo entre saberes (popular + científico). A imposição de condutas gera desconfiança e baixa adesão.",
+      "por_que_erradas": {
+        "A": "Desconsiderar saberes = racismo institucional, viola PNAISP e direitos quilombolas.",
+        "C": "Impor sem diálogo = autoritarismo, não adesão, cuidado não integral.",
+        "D": "Evitar perguntas = não conhece a realidade, não planeja cuidado adequado."
+      },
+      "referencia": "CF/88 Art. 68 ADCT; PNAISP; Decreto 6.040/2007 (Política Nacional de Desenvolvimento Sustentável dos Povos e Comunidades Tradicionais)."
+    },
+    "dificuldade": "facil",
+    "tags": ["quilombolas", "ancestralidade", "interculturalidade", "escuta-qualificada", "direitos-constitucionais"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Quilombolas = povos tradicionais com direitos constitucionais (Art. 68 ADCT).",
+      "Interculturalidade = diálogo entre saberes (não substituição).",
+      "Escuta qualificada = base do cuidado integral e humanizado."
+    ]
+  },
+  {
+    "id": "ribeirinha-4",
+    "materia": "ribeirinha",
+    "enunciado": "Um dos principais problemas de saúde mais prevalentes nas comunidades quilombolas, que requer atenção do técnico de enfermagem, é:",
+    "alternativas": [
+      { "letra": "A", "texto": "Sarampo." },
+      { "letra": "B", "texto": "Hipertensão arterial e diabetes mellitus." },
+      { "letra": "C", "texto": "Varicela." },
+      { "letra": "D", "texto": "Influenza." }
+    ],
+    "correta": "B",
+    "explicacao": {
+      "correta": "B",
+      "justificativa": "Doenças Crônicas Não Transmissíveis (DCNT) - Hipertensão Arterial Sistêmica (HAS) e Diabetes Mellitus (DM) - são altamente prevalentes em comunidades quilombolas, associadas a envelhecimento, alimentação, sedentarismo, estresse, acesso tardio a diagnóstico. Requerem acompanhamento contínuo, educação em saúde, prevenção de complicações.",
+      "por_que_erradas": {
+        "A": "Sarampo é doença imunoprevenível; com vacinação, não é prevalência principal atual.",
+        "C": "Varicela (catapora) é doença aguda infantil, não crônica prevalente em adultos.",
+        "D": "Influenza é sazonal; vacinação anual reduz impacto. Não é 'principal problema prevalente'."
+      },
+      "referencia": "PNAISP; IBGE - Censo 2010/2022 (dados quilombolas); Ministério da Saúde - Vigitel; Estudos epidemiológicos em comunidades quilombolas."
+    },
+    "dificuldade": "media",
+    "tags": ["dcnt", "hipertensão", "diabetes", "quilombolas", "doenças-crônicas", "prevalência"],
+    "tempoIdeal": 60,
+    "dicas": [
+      "DCNT (HAS + DM) = principais causas de morte/incapacidade no Brasil, inclusive quilombolas.",
+      "Doenças agudas/infecciosas (sarampo, varicela, influenza) têm vacinas/tratamento.",
+      "Pense em 'acompanhamento contínuo' = doenças crônicas."
+    ]
+  },
+  {
+    "id": "ribeirinha-5",
+    "materia": "ribeirinha",
+    "enunciado": "O princípio do SUS que orienta uma atenção diferenciada às populações quilombolas, considerando suas especificidades, é:",
+    "alternativas": [
+      { "letra": "A", "texto": "Universalidade." },
+      { "letra": "B", "texto": "Integralidade." },
+      { "letra": "C", "texto": "Equidade." },
+      { "letra": "D", "texto": "Descentralização." }
+    ],
+    "correta": "C",
+    "explicacao": {
+      "correta": "C",
+      "justificativa": "Equidade = reconhecer que pessoas/grupos têm necessidades DIFERENTES e oferecer recursos/atenção PROPORCIONAIS a essas necessidades. Populações quilombolas têm vulnerabilidades sociais, geográficas, culturais, históricas (racismo) que exigem atenção DIFERENCIADA (mais recursos, adaptação cultural), não apenas igual.",
+      "por_que_erradas": {
+        "A": "Universalidade = acesso para TODOS (igual), não atenção diferenciada.",
+        "B": "Integralidade = cuidado completo (promoção, prevenção, tratamento, reabilitação), não foco em diferenças.",
+        "D": "Descentralização = gestão municipal/estadual, não princípio de alocação de recursos por necessidade."
+      },
+      "referencia": "Lei 8.080/90 Art. 2º (princípios SUS); PNAISP; OMS - Equidade em saúde."
+    },
+    "dificuldade": "media",
+    "tags": ["equidade", "princípios-sus", "quilombolas", "atenção-diferenciada", "vulnerabilidade"],
+    "tempoIdeal": 60,
+    "dicas": [
+      "Equidade = 'tratar desigualmente os desiguais na medida de sua desigualdade'.",
+      "Universalidade = todos têm direito (igual).",
+      "Integralidade = cuidado completo.",
+      "Quilombolas = vulnerabilidade histórica + cultural + geográfica = EQUITY."
+    ]
+  }
+]

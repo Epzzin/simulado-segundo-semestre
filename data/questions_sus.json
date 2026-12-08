@@ -1,0 +1,161 @@
+[
+  {
+    "id": "sus-1",
+    "materia": "sus",
+    "enunciado": "Segundo a Constituição Federal, o Sistema Único de Saúde será financiado, nos termos do art. 195, com recursos:",
+    "alternativas": [
+      { "letra": "A", "texto": "Do orçamento da seguridade social, da União, dos Estados, do Distrito Federal e Municípios, além de outras fontes." },
+      { "letra": "B", "texto": "Provenientes dos impostos arrecadados pela iniciativa privada." },
+      { "letra": "C", "texto": "Oriundos das arrecadações tributárias dos Estados, Distrito Federal e Municípios." },
+      { "letra": "D", "texto": "Provenientes do Plano Plurianual de Saúde." },
+      { "letra": "E", "texto": "Do Ministério da Saúde." }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "O art. 195 da CF/88 estabelece que a seguridade social será financiada por toda a sociedade, de forma direta e indireta, nos termos da lei, mediante recursos provenientes dos orçamentos da União, dos Estados, do Distrito Federal e dos Municípios, e de outras fontes.",
+      "por_que_erradas": {
+        "B": "A iniciativa privada não arrecada impostos para financiar o SUS; são contribuições sociais.",
+        "C": "Não se limita a Estados, DF e Municípios; inclui a União e outras fontes.",
+        "D": "O PPA é instrumento de planejamento, não fonte de financiamento.",
+        "E": "O Ministério da Saúde é gestor, não fonte exclusiva de recursos."
+      },
+      "referencia": "CF/88, Art. 195"
+    },
+    "dificuldade": "media",
+    "tags": ["financiamento", "constituição", "art-195"],
+    "tempoIdeal": 60,
+    "dicas": [
+      "A resposta envolve o orçamento da seguridade social e as três esferas de governo.",
+      "Lembre-se: o financiamento é tripartite (União, Estados, Municípios) mais outras fontes.",
+      "O Art. 195 da CF/88 é a base legal do financiamento da seguridade social."
+    ]
+  },
+  {
+    "id": "sus-2",
+    "materia": "sus",
+    "enunciado": "Segundo o Art. 196 da Constituição Federal/1988, a saúde é direito de todos e dever do Estado, garantido mediante políticas sociais e econômicas que visem à redução do risco de doença e de outros agravos e ao acesso universal e igualitário às ações e serviços para sua promoção, proteção e recuperação. Com base no artigo citado, assinale a afirmativa correta.",
+    "alternativas": [
+      { "letra": "A", "texto": "Considera-se a política de saúde como política social, e, portanto, assume-se a saúde como um direito inerente à cidadania." },
+      { "letra": "B", "texto": "Assegura-se o direito a serviços sanitários básicos a todos os cidadãos, pela implantação de um sistema universal de saúde." },
+      { "letra": "C", "texto": "Estabelece-se o acesso ao atendimento em hospitais e unidades básicas para todos os cidadãos filiados à previdência social." },
+      { "letra": "D", "texto": "Atribui-se ao Executivo federal o financiamento de políticas de saúde hierarquizadas em função da precariedade de acesso e da distribuição econômico-social." },
+      { "letra": "E", "texto": "Visa a estabelecer um Sistema Único, capaz de promover a saúde mediante a progressiva eliminação das doenças e enfermidades." }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "O Art. 196 define a saúde como direito de cidadania (direito social), colocando-a no rol das políticas sociais. O Estado tem o dever de garantir esse direito através de políticas públicas.",
+      "por_que_erradas": {
+        "B": "O artigo não menciona 'serviços sanitários básicos' nem 'implantação de sistema universal' como meio.",
+        "C": "O direito é de TODOS, não apenas filiados à previdência (isso era o modelo anterior, INAMPS).",
+        "D": "O financiamento é tripartite, não exclusivo do Executivo federal.",
+        "E": "A 'eliminação progressiva de doenças' não é o texto constitucional; o foco é promoção, proteção e recuperação."
+      },
+      "referencia": "CF/88, Art. 196"
+    },
+    "dificuldade": "media",
+    "tags": ["direito-saude", "constituição", "art-196", "cidadania"],
+    "tempoIdeal": 60,
+    "dicas": [
+      "O artigo trata da saúde como direito de cidadania/política social.",
+      "Diferente do modelo previdenciário (INAMPS), o SUS é universal.",
+      "A palavra-chave é 'cidadania' - saúde como direito social."
+    ]
+  },
+  {
+    "id": "sus-3",
+    "materia": "sus",
+    "enunciado": "A Constituição Federal de 1988, nos artigos 196 e 198, da Seção II Da Saúde, introduziu a garantia dos preceitos universalistas e democráticos. Tais preceitos tratam, respectivamente, de:",
+    "alternativas": [
+      { "letra": "A", "texto": "Direito para todos / participação da comunidade" },
+      { "letra": "B", "texto": "Intersetorialidade / movimentos populares" },
+      { "letra": "C", "texto": "Assistência integral / controle social" },
+      { "letra": "D", "texto": "Equidade / participação social" }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "Art. 196 trata do direito à saúde para todos (universalidade). Art. 198, III, determina a participação da comunidade na gestão do SUS (controle social/participação popular).",
+      "por_que_erradas": {
+        "B": "Intersetorialidade está no Art. 198, II, não no 196. Movimentos populares não são preceito constitucional direto.",
+        "C": "Integralidade é princípio da Lei 8.080/90 (Art. 2º), não do Art. 196. Controle social está no 198, mas a dupla está invertida.",
+        "D": "Equidade é princípio da Lei 8.080/90. Participação social está no 198, mas o 196 trata de universalidade, não equidade."
+      },
+      "referencia": "CF/88, Art. 196 e 198"
+    },
+    "dificuldade": "media",
+    "tags": ["princípios-sus", "universalidade", "participação-social", "art-198"],
+    "tempoIdeal": 60,
+    "dicas": [
+      "Art. 196 = universalidade (direito de todos).",
+      "Art. 198, III = participação da comunidade.",
+      "Não confunda com princípios da Lei 8.080/90 (universalidade, integralidade, equidade)."
+    ]
+  },
+  {
+    "id": "sus-4",
+    "materia": "sus",
+    "enunciado": "A União aplicará, anualmente, segundo o artigo 198, §2º, I da Constituição Federal, em ações e serviços públicos de saúde, recursos mínimos derivados da aplicação de percentuais calculados sobre a receita líquida do respectivo exercício financeiro, não podendo ser inferior a:",
+    "alternativas": [
+      { "letra": "A", "texto": "10% (dez por cento)." },
+      { "letra": "B", "texto": "12% (doze por cento)." },
+      { "letra": "C", "texto": "15% (quinze por cento)." },
+      { "letra": "D", "texto": "17% (dezessete por cento)." },
+      { "letra": "E", "texto": "20% (vinte por cento)." }
+    ],
+    "correta": "C",
+    "explicacao": {
+      "correta": "C",
+      "justificativa": "O Art. 198, §2º, I da CF/88 (com redação da EC 29/2000) estabelece que a União deve aplicar no mínimo 15% da receita corrente líquida em ações e serviços públicos de saúde.",
+      "por_que_erradas": {
+        "A": "10% era o percentual anterior à EC 29/2000, ou refere-se a Estados/DF (12%).",
+        "B": "12% é o mínimo para Estados e Distrito Federal (Art. 198, §2º, II).",
+        "D": "17% não consta na Constituição.",
+        "E": "20% não consta na Constituição."
+      },
+      "referencia": "CF/88, Art. 198, §2º, I (EC 29/2000)"
+    },
+    "dificuldade": "facil",
+    "tags": ["financiamento", "percentuais", "ec-29", "união"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "União = 15% da receita corrente líquida.",
+      "Estados/DF = 12% da receita de impostos.",
+      "Municípios = 15% da receita de impostos.",
+      "A EC 29/2000 fixou esses percentuais."
+    ]
+  },
+  {
+    "id": "sus-5",
+    "materia": "sus",
+    "enunciado": "São considerados Determinantes Sociais da Saúde (DSS), EXCETO:",
+    "alternativas": [
+      { "letra": "A", "texto": "desemprego." },
+      { "letra": "B", "texto": "educação." },
+      { "letra": "C", "texto": "ambiente de trabalho." },
+      { "letra": "D", "texto": "idade." },
+      { "letra": "E", "texto": "habitação." }
+    ],
+    "correta": "D",
+    "explicacao": {
+      "correta": "D",
+      "justificativa": "Determinantes Sociais da Saúde são as condições em que as pessoas nascem, crescem, vivem, trabalham e envelhecem (OMS). Idade é determinante biológico/individual, não social. Desemprego, educação, ambiente de trabalho e habitação são determinantes sociais.",
+      "por_que_erradas": {
+        "A": "Desemprego é determinante social (condição de vida/trabalho).",
+        "B": "Educação é determinante social fundamental (acesso a informação, oportunidades).",
+        "C": "Ambiente de trabalho é determinante social (exposição a riscos, condições laborais).",
+        "E": "Habitação é determinante social (saneamento, superlotação, localização)."
+      },
+      "referencia": "OMS - Comissão sobre Determinantes Sociais da Saúde; Portaria GM/MS 2.436/2017"
+    },
+    "dificuldade": "facil",
+    "tags": ["determinantes-sociais", "promoção-saúde", "oms"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "DSS = condições sociais/econômicas/ambientais (OMS).",
+      "Idade é fator biológico/demográfico, não determinante social.",
+      "Pense: 'onde a pessoa vive, trabalha, estuda' vs 'quem a pessoa é'."
+    ]
+  }
+]

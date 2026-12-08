@@ -1,0 +1,163 @@
+[
+  {
+    "id": "primeiros-1",
+    "materia": "primeiros",
+    "enunciado": "O que é urgência?",
+    "alternativas": [
+      { "letra": "A", "texto": "Situação de saúde que necessita de atendimento rápido, mas não apresenta necessariamente risco imediato de morte." },
+      { "letra": "B", "texto": "Situação que sempre provoca parada cardíaca." },
+      { "letra": "C", "texto": "Atendimento que pode ser adiado indefinidamente, sem consequências." },
+      { "letra": "D", "texto": "Procedimento realizado apenas em hospitais de alta complexidade." },
+      { "letra": "E", "texto": "Situação que nunca exige avaliação de profissionais de saúde." }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "Urgência: situação que requer atenção rápida, mas não há risco imediato de vida. Exemplo: fratura, dor abdominal aguda. Diferente de EMERGÊNCIA: risco imediato de vida (ex: PCR, choque, trauma grave).",
+      "por_que_erradas": {
+        "B": "Parada cardíaca é EMERGÊNCIA, não urgência. Nem toda urgência evolui para PCR.",
+        "C": "Urgência NÃO pode ser adiada indefinidamente; precisa de atenção em horas.",
+        "D": "Urgências são atendidas em UPAs, prontos-socorros, não só alta complexidade.",
+        "E": "Toda urgência exige avaliação profissional para não evoluir para emergência."
+      },
+      "referencia": "Ministério da Saúde - Política Nacional de Urgência e Emergência; SAMU 192."
+    },
+    "dificuldade": "facil",
+    "tags": ["urgência", "emergência", "classificação-risco", "samu"],
+    "tempoIdeal": 30,
+    "dicas": [
+      "Urgência = precisa de atenção RÁPIDA, mas NÃO é risco de morte IMEDIATO.",
+      "Emergência = risco de morte IMEDIATO (PCR, choque, trauma grave).",
+      "Lembre-se: 'Urgência UPA, Emergência UTI' (simplificação didática)."
+    ]
+  },
+  {
+    "id": "primeiros-2",
+    "materia": "primeiros",
+    "enunciado": "O que é PCR?",
+    "alternativas": [
+      { "letra": "A", "texto": "Parada cardiorrespiratória, caracterizada pela interrupção da circulação efetiva e da respiração normal." },
+      { "letra": "B", "texto": "Procedimento de curativo respiratório." },
+      { "letra": "C", "texto": "Pressão cardíaca reduzida, sem alteração da circulação." },
+      { "letra": "D", "texto": "Programa de controle de remédios." },
+      { "letra": "E", "texto": "Processo de recuperação pulmonar espontânea." }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "PCR = Parada Cardiorrespiratória. É a cessação súbita e inesperada da respiração e da circulação eficaz. A vítima está inconsciente, apneica (sem respiração normal) e sem pulso carotídeo palpável. Requer RCP imediata.",
+      "por_que_erradas": {
+        "B": "Curativo respiratório não existe; pode confundir com 'curativo' ou 'ventilação'.",
+        "C": "Pressão reduzida é choque/hipotensão, não PCR. Na PCR não há pressão arterial mensurável.",
+        "D": "Programa de controle de remédios = farmacovigilância ou farmácia clínica.",
+        "E": "Recuperação espontânea = ROSC (Retorno da Circulação Espontânea), após RCP bem-sucedida."
+      },
+      "referencia": "AHA Guidelines 2020; SBACV - Suporte Básico e Avançado de Vida."
+    },
+    "dificuldade": "facil",
+    "tags": ["pcr", "parada-cardiorrespiratória", "rcp", "suporte-básico"],
+    "tempoIdeal": 30,
+    "dicas": [
+      "PCR = PARADA cardiorrespiratória (para coração + respiração).",
+      "Sinais: inconsciente + sem respiração normal + sem pulso.",
+      "Ação imediata: chamar ajuda + iniciar RCP + DEA."
+    ]
+  },
+  {
+    "id": "primeiros-3",
+    "materia": "primeiros",
+    "enunciado": "O que é RCP?",
+    "alternativas": [
+      { "letra": "A", "texto": "Ressuscitação cardiopulmonar, conjunto de manobras para tentar manter a circulação sanguínea em uma parada cardíaca." },
+      { "letra": "B", "texto": "Rotina de consulta pediátrica." },
+      { "letra": "C", "texto": "Reposição de cálcio no plasma." },
+      { "letra": "D", "texto": "Registro de cuidados preventivos." },
+      { "letra": "E", "texto": "Respiração controlada por postura." }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "RCP = Ressuscitação Cardiopulmonar. Conjunto de manobras (compressões torácicas + ventilações) para manter perfusão cerebral e coronariana durante PCR. Em adultos: 30 compressões : 2 ventilações (100-120 comp/min, profundidade 5-6 cm).",
+      "por_que_erradas": {
+        "B": "Consulta pediátrica = puericultura/pediatria preventiva.",
+        "C": "Reposição de cálcio = tratamento de hipocalcemia, não RCP.",
+        "D": "Registro de cuidados = documentação/enfermagem.",
+        "E": "Respiração controlada = técnica ventilatória, não RCP."
+      },
+      "referencia": "AHA 2020; ILCOR; SBACV - Manual de Suporte Básico de Vida."
+    },
+    "dificuldade": "facil",
+    "tags": ["rcp", "ressuscitação", "compressões-torácicas", "ventilações"],
+    "tempoIdeal": 30,
+    "dicas": [
+      "RCP = compressões torácicas + ventilações (30:2 no adulto).",
+      "Compressões: 100-120/min, 5-6 cm profundidade, retorno completo.",
+      "Não interrompa compressões por mais de 10 segundos."
+    ]
+  },
+  {
+    "id": "primeiros-4",
+    "materia": "primeiros",
+    "enunciado": "O que é DEA?",
+    "alternativas": [
+      { "letra": "A", "texto": "Desfibrilador externo automático, aparelho que analisa o ritmo cardíaco e orienta a aplicação de choque quando indicado." },
+      { "letra": "B", "texto": "Dispositivo exclusivo para medir a temperatura corporal." },
+      { "letra": "C", "texto": "Equipamento que substitui qualquer atendimento médico." },
+      { "letra": "D", "texto": "Aparelho destinado somente à medição da glicose." },
+      { "letra": "E", "texto": "Dispositivo de emergência para aplicar oxigênio sem avaliação." }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "DEA = Desfibrilador Externo Automático. Analisa o ritmo cardíaco automaticamente, identifica ritmos desfibriláveis (FV, TV sem pulso), carrega e orienta (voz/visual) a aplicação do choque. Uso por leigos treinados e profissionais. Acesso público (PAD - Public Access Defibrillation).",
+      "por_que_erradas": {
+        "B": "Termômetro mede temperatura.",
+        "C": "DEA NÃO substitui atendimento médico; é ponte até ajuda avançada (SAMU/UTI).",
+        "D": "Glicosímetro mede glicose.",
+        "E": "Oxigênio = cilindro/concentrador; DEA não administra O2."
+      },
+      "referencia": "AHA 2020 - Desfibriladores Externos Automáticos; Portaria GM/MS 2.048/2002 (SAMU)."
+    },
+    "dificuldade": "facil",
+    "tags": ["dea", "desfibrilador", "choque", "fibrilação-ventricular", "pad"],
+    "tempoIdeal": 30,
+    "dicas": [
+      "DEA = analisa ritmo + orienta choque (voz/visual).",
+      "Só choque em ritmos 'choqueáveis' (FV, TV sem pulso).",
+      "Não atrasa RCP: coloque eletrodos ENQUANTO faz compressões."
+    ]
+  },
+  {
+    "id": "primeiros-5",
+    "materia": "primeiros",
+    "enunciado": "O que é APH?",
+    "alternativas": [
+      { "letra": "A", "texto": "Atendimento pré-hospitalar, assistência inicial prestada antes da chegada ao hospital ou outra unidade de saúde." },
+      { "letra": "B", "texto": "Avaliação periódica hospitalar, realizada apenas após a alta." },
+      { "letra": "C", "texto": "Atendimento privativo de hospitais, sem atuação em outros locais." },
+      { "letra": "D", "texto": "Análise preventiva de hemogramas." },
+      { "letra": "E", "texto": "Aplicação programada de hidratação exclusivamente em consultórios." }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "APH = Atendimento Pré-Hospitalar. É a assistência inicial prestada no local da ocorrência ou durante o transporte, antes da chegada ao hospital. Inclui: SAMU 192, Bombeiros, resgate rodoviário, primeiros socorros leigos. Objetivo: estabilizar, evitar agravamento, transportar adequadamente.",
+      "por_que_erradas": {
+        "B": "Avaliação periódica = acompanhamento ambulatorial/alta hospitalar.",
+        "C": "APH é FORA do hospital (pré-hospitalar).",
+        "D": "Hemograma = exame laboratorial.",
+        "E": "Hidratação programada = tratamento clínico, não APH."
+      },
+      "referencia": "Portaria GM/MS 2.048/2002 (SAMU); Lei 12.798/2013 (Bombeiros); PNAU - Política Nacional de Atenção às Urgências."
+    },
+    "dificuldade": "facil",
+    "tags": ["aph", "atendimento-pré-hospitalar", "samu", "bombeiros", "transporte"],
+    "tempoIdeal": 30,
+    "dicas": [
+      "APH = 'Pré' = ANTES do hospital.",
+      "SAMU 192 = APH móvel (médico/enfermeiro/condutor socorrista).",
+      "Bombeiros = APH (resgate, trauma, incêndio).",
+      "Cadeia de sobrevivimento: reconhecimento precoce -> APH precoce -> hospital."
+    ]
+  }
+]

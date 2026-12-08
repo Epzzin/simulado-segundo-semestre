@@ -1,0 +1,162 @@
+[
+  {
+    "id": "informatica-1",
+    "materia": "informatica",
+    "enunciado": "Qual é uma das principais finalidades dos Registros Eletrônicos de Saúde (RES)?",
+    "alternativas": [
+      { "letra": "A", "texto": "Substituir a comunicação entre os profissionais de saúde." },
+      { "letra": "B", "texto": "Documentar informações de saúde e contribuir para a continuidade da assistência." },
+      { "letra": "C", "texto": "Permitir que qualquer pessoa consulte os dados dos pacientes." },
+      { "letra": "D", "texto": "Registrar somente os procedimentos realizados, sem outras informações." },
+      { "letra": "E", "texto": "Eliminar a necessidade de avaliação clínica dos profissionais." }
+    ],
+    "correta": "B",
+    "explicacao": {
+      "correta": "B",
+      "justificativa": "RES (Prontuário Eletrônico do Paciente - PEP) tem como finalidade central registrar informações clínicas, assistenciais e administrativas do paciente, garantindo continuidade do cuidado entre diferentes profissionais, turnos e pontos de atenção. É ferramenta de comunicação, não substituta; acesso restrito; registra tudo (não só procedimentos); não elimina julgamento clínico.",
+      "por_que_erradas": {
+        "A": "RES FACILITA a comunicação, não substitui (diálogo, passagem de plantão, discussão de casos).",
+        "C": "Acesso é RESTRITO a profissionais autorizados (sigilo, LGPD, ética).",
+        "D": "Registra TUDO: anamnese, exames, evolução, condutas, não só procedimentos.",
+        "E": "Avaliação clínica é competência privativa do profissional; RES apoia, não substitui."
+      },
+      "referencia": "Resolução CFM 1.821/2007; Lei 13.709/2018 (LGPD); COFEN 358/2009; Ministério da Saúde - e-SUS APS."
+    },
+    "dificuldade": "facil",
+    "tags": ["res", "prontuário-eletrônico", "continuidade-assistência", "lgpd", "documentação"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "RES = continuidade da assistência (comunicação entre profissionais/turnos).",
+      "Acesso = RESTRITO (autorizados).",
+      "Não substitui avaliação clínica nem comunicação verbal."
+    ]
+  },
+  {
+    "id": "informatica-2",
+    "materia": "informatica",
+    "enunciado": "Qual alternativa apresenta uma característica de um bom registro de Enfermagem?",
+    "alternativas": [
+      { "letra": "A", "texto": "Utilizar opiniões pessoais sobre o paciente." },
+      { "letra": "B", "texto": "Ser breve, mesmo que deixe informações importantes de fora." },
+      { "letra": "C", "texto": "Ser claro, objetivo, completo e identificar data e horário." },
+      { "letra": "D", "texto": "Ser preenchido apenas quando outro profissional solicitar." },
+      { "letra": "E", "texto": "Registrar informações sem preocupação com a sequência dos acontecimentos." }
+    ],
+    "correta": "C",
+    "explicacao": {
+      "correta": "C",
+      "justificativa": "Bom registro de enfermagem (COFEN 358/2009): CLARO (linguagem técnica compreensível), OBJETIVO (fatos observados, não opiniões), COMPLETO (todas as informações relevantes), DATADO E HORADO (cronologia). É documento legal, prova do cuidado prestado.",
+      "por_que_erradas": {
+        "A": "Opiniões pessoais = subjetividade; registro deve ser baseado em dados observados (objetivo).",
+        "B": "Breve mas incompleto = omissão, risco legal e assistencial.",
+        "D": "Registro deve ser CONTÍNUO e em TEMPO REAL, não sob demanda.",
+        "E": "Sequência cronológica é ESSENCIAL para entender evolução clínica e responsabilidade."
+      },
+      "referencia": "Resolução COFEN 358/2009; COREN - Manual de Registro de Enfermagem; Código de Ética dos Profissionais de Enfermagem."
+    },
+    "dificuldade": "facil",
+    "tags": ["registro-enfermagem", "documentação", "cofen-358", "qualidade-registro", "aspectos-legais"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Registro = CLAREZA + OBJETIVIDADE + COMPLETUDE + DATA/HORA.",
+      "Não opiniões, não omissões, não retroativo.",
+      "Documento legal = prova do cuidado."
+    ]
+  },
+  {
+    "id": "informatica-3",
+    "materia": "informatica",
+    "enunciado": "Em uma unidade de saúde, qual exemplo representa um indicador?",
+    "alternativas": [
+      { "letra": "A", "texto": "A temperatura registrada de um paciente específico." },
+      { "letra": "B", "texto": "A descrição de um curativo realizado em uma pessoa." },
+      { "letra": "C", "texto": "A quantidade de atendimentos realizados durante determinado mês." },
+      { "letra": "D", "texto": "O relato individual de dor de um paciente." },
+      { "letra": "E", "texto": "A anotação de uma observação isolada no prontuário." }
+    ],
+    "correta": "C",
+    "explicacao": {
+      "correta": "C",
+      "justificativa": "Indicador = medida quantitativa que permite avaliar/monitorar desempenho, qualidade, resultados. 'Quantidade de atendimentos/mês' é indicador de produtividade/acesso. As outras opções são DADOS/REGISTROS individuais (dados brutos), não indicadores agregados.",
+      "por_que_erradas": {
+        "A": "Temperatura de UM paciente = dado clínico individual, não indicador populacional.",
+        "B": "Descrição de UM curativo = registro assistencial individual.",
+        "D": "Relato de dor individual = dado subjetivo individual.",
+        "E": "Observação isolada = anotação pontual, não medida agregada."
+      },
+      "referencia": "Ministério da Saúde - Indicadores de Saúde; Donabedian - Estrutura, Processo, Resultado; OMS - Health Indicators."
+    },
+    "dificuldade": "media",
+    "tags": ["indicadores-saúde", "gestão-saúde", "monitoramento", "dados-vs-indicadores", "donabedian"],
+    "tempoIdeal": 60,
+    "dicas": [
+      "Indicador = medida AGREGADA (população/período) para avaliação.",
+      "Dado individual (temp, curativo, dor) ≠ indicador.",
+      "Exemplos: taxa de ocupação, tempo médio espera, cobertura vacinal, óbitos/100mil."
+    ]
+  },
+  {
+    "id": "informatica-4",
+    "materia": "informatica",
+    "enunciado": "Ao observar que um turno teve mais atendimentos que os demais, o que a equipe deve fazer antes de propor mudanças na escala?",
+    "alternativas": [
+      { "letra": "A", "texto": "Concluir imediatamente que faltam profissionais nesse turno." },
+      { "letra": "B", "texto": "Analisar também a complexidade dos atendimentos, a quantidade de profissionais e as características da demanda." },
+      { "letra": "C", "texto": "Desconsiderar os dados apresentados na tabela." },
+      { "letra": "D", "texto": "Reduzir automaticamente o número de profissionais dos outros turnos." },
+      { "letra": "E", "texto": "Alterar a escala sem avaliar outros fatores que possam influenciar os dados." }
+    ],
+    "correta": "B",
+    "explicacao": {
+      "correta": "B",
+      "justificativa": "Gestão baseada em evidências: números brutos (volume) não contam toda a história. Precisa analisar: complexidade (gravidade, tempo/cuidado), mix de profissionais (enfermeiro/técnico/auxiliar), perfil da demanda (agendado/espontâneo, crônico/agudo), sazonalidade. Decisão precipitada gera sub/ superdimensionamento.",
+      "por_que_erradas": {
+        "A": "Conclusão imediata = achismo; volume alto pode ser por demanda simples, não falta de gente.",
+        "C": "Desconsiderar dados = má gestão; dados são ponto de partida, não fim.",
+        "D": "Reduzir outros turnos sem análise = transferir problema, não resolver.",
+        "E": "Alterar sem avaliar = gestão temerária, risco assistencial e trabalhista."
+      },
+      "referencia": "Ministério da Saúde - Dimensionamento de Pessoal em Enfermagem (Portaria 2.737/2010); COFEN - Parâmetros de Dimensionamento; Ferramentas de Classificação de Pacientes (GRASP, NURES)."
+    },
+    "dificuldade": "media",
+    "tags": ["dimensionamento-pessoal", "gestão-enfermagem", "análise-dados", "tomada-decisão", "complexidade-assistencial"],
+    "tempoIdeal": 60,
+    "dicas": [
+      "Volume ≠ Complexidade. 10 atendimentos simples ≠ 10 complexos.",
+      "Dimensionamento = volume + complexidade + mix profissionais + demanda.",
+      "Não decida só pelo número bruto; analise o CONTEXTO."
+    ]
+  },
+  {
+    "id": "informatica-5",
+    "materia": "informatica",
+    "enunciado": "Qual atitude contribui para proteger a privacidade e a confidencialidade dos dados dos pacientes?",
+    "alternativas": [
+      { "letra": "A", "texto": "Compartilhar a senha com colegas de confiança." },
+      { "letra": "B", "texto": "Deixar o sistema aberto ao se afastar do computador." },
+      { "letra": "C", "texto": "Enviar informações dos pacientes em grupos não autorizados." },
+      { "letra": "D", "texto": "Utilizar senha individual e bloquear a tela ao se afastar do dispositivo." },
+      { "letra": "E", "texto": "Anotar a senha em local visível para facilitar o acesso." }
+    ],
+    "correta": "D",
+    "explicacao": {
+      "correta": "D",
+      "justificativa": "Proteção de dados (LGPD, Código de Ética, Resoluções CFM/COFEN): senha PESSOAL e INTRANSFERÍVEL; bloqueio de tela (Win+L / Ctrl+Alt+Del) ao se afastar; não compartilhar credenciais; não expor senhas; usar canais seguros para comunicação de dados sensíveis.",
+      "por_que_erradas": {
+        "A": "Compartilhar senha = violação de responsabilidade individual, auditoria impossível, risco LGPD.",
+        "B": "Sistema aberto = acesso não autorizado a dados sensíveis (violação de sigilo).",
+        "C": "Grupos não autorizados (WhatsApp pessoal, etc.) = vazamento de dados, crime (LGPD Art. 46-48).",
+        "E": "Senha visível = acesso por terceiros, anula segurança da autenticação."
+      },
+      "referencia": "Lei 13.709/2018 (LGPD); Resolução CFM 1.821/2007; COFEN 358/2009; ISO 27001 - Segurança da Informação."
+    },
+    "dificuldade": "facil",
+    "tags": ["lgpd", "privacidade", "confidencialidade", "segurança-informação", "senhas", "ética"],
+    "tempoIdeal": 30,
+    "dicas": [
+      "Senha = PESSOAL, INTRANSFERÍVEL, não anotada.",
+      "Bloquear tela (Win+L) = regra de ouro ao sair da frente do PC.",
+      "LGPD: vazamento = multa + processo ético + dano ao paciente."
+    ]
+  }
+]

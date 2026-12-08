@@ -1,0 +1,162 @@
+[
+  {
+    "id": "mental-1",
+    "materia": "mental",
+    "enunciado": "Compreender a saúde mental como parte da saúde integral significa reconhecer que:",
+    "alternativas": [
+      { "letra": "A", "texto": "A saúde mental não tem relação com a saúde física." },
+      { "letra": "B", "texto": "A saúde de uma pessoa envolve aspectos físicos, emocionais, psicológicos e sociais." },
+      { "letra": "C", "texto": "Somente pessoas com transtornos mentais precisam de cuidados emocionais." },
+      { "letra": "D", "texto": "A saúde mental depende exclusivamente da ausência de doenças." },
+      { "letra": "E", "texto": "Os fatores sociais não interferem no bem-estar da pessoa." }
+    ],
+    "correta": "B",
+    "explicacao": {
+      "correta": "B",
+      "justificativa": "Saúde integral (OMS, 1948) = estado de completo bem-estar físico, mental e social, não apenas ausência de doença. Saúde mental é dimensão indissociável da saúde geral, influenciada por fatores biológicos, psicológicos, sociais, ambientais, culturais, econômicos.",
+      "por_que_erradas": {
+        "A": "Saúde mental e física são interdependentes (ex: depressão + doenças cardiovasculares).",
+        "C": "Todos precisam de cuidados emocionais (promoção, prevenção), não só quem tem transtorno.",
+        "D": "Saúde mental é POSITIVA (bem-estar, resiliência, autonomia), não só ausência de patologia.",
+        "E": "Determinantes sociais (renda, educação, moradia, trabalho, violência) impactam diretamente a saúde mental."
+      },
+      "referencia": "OMS - Constituição (1948); Lei 10.216/2001 (Direitos pessoas com transtornos mentais); Política Nacional de Saúde Mental (Brasil)."
+    },
+    "dificuldade": "facil",
+    "tags": ["saúde-integral", "conceito-saúde-mental", "determinantes-sociais", "promoção-saúde"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Saúde integral = físico + mental + social (OMS).",
+      "Saúde mental NÃO = ausência de doença; = bem-estar, autonomia, resiliência.",
+      "Determinantes sociais AFETAM saúde mental (não 'não interferem')."
+    ]
+  },
+  {
+    "id": "mental-2",
+    "materia": "mental",
+    "enunciado": "Qual alternativa apresenta corretamente a diferença entre sofrimento psíquico e transtorno mental?",
+    "alternativas": [
+      { "letra": "A", "texto": "São expressões com o mesmo significado em qualquer situação." },
+      { "letra": "B", "texto": "O sofrimento psíquico é sempre permanente, enquanto o transtorno mental é passageiro." },
+      { "letra": "C", "texto": "O sofrimento psíquico pode ocorrer diante de dificuldades da vida, enquanto o transtorno mental envolve um conjunto de sinais e sintomas que exige avaliação profissional." },
+      { "letra": "D", "texto": "O transtorno mental acontece somente após situações de luto." },
+      { "letra": "E", "texto": "O sofrimento psíquico não provoca mudanças emocionais." }
+    ],
+    "correta": "C",
+    "explicacao": {
+      "correta": "C",
+      "justificativa": "Sofrimento psíquico: resposta esperada a situações difíceis (luto, desemprego, término, doença) - pode ser transitório, não necessariamente patológico. Transtorno mental: padrão clinicamente significativo de sintomas (cognitivos, emocionais, comportamentais) com sofrimento/prejuízo funcional, que exige diagnóstico profissional (CID-10/11, DSM-5).",
+      "por_que_erradas": {
+        "A": "Não são sinônimos; sofrimento pode ser normal, transtorno é patológico.",
+        "B": "Invertido: sofrimento psíquico costuma ser transitório; transtorno tende à persistência.",
+        "D": "Transtorno mental tem múltiplas causas (genéticas, neurobiológicas, ambientais), não só luto.",
+        "E": "Sofrer psíquico ENVOLVE mudanças emocionais (tristeza, ansiedade, raiva)."
+      },
+      "referencia": "CID-11 (OMS); DSM-5-TR (APA); Lei 10.216/2001; Manual de Saúde Mental na Atenção Básica (MS)."
+    },
+    "dificuldade": "media",
+    "tags": ["sofrimento-psíquico", "transtorno-mental", "diagnóstico", "cid-11", "dsm-5"],
+    "tempoIdeal": 60,
+    "dicas": [
+      "Sofrimento psíquico = reação a eventos de vida (pode ser normal).",
+      "Transtorno mental = padrão de sintomas + prejuízo funcional + diagnóstico profissional.",
+      "Luto = sofrimento psíquico (não transtorno, salvo luto prolongado/complicado)."
+    ]
+  },
+  {
+    "id": "mental-3",
+    "materia": "mental",
+    "enunciado": "Uma característica do modelo manicomial tradicional era:",
+    "alternativas": [
+      { "letra": "A", "texto": "Priorizar o cuidado comunitário e a convivência familiar." },
+      { "letra": "B", "texto": "Garantir a participação da pessoa nas decisões sobre seu tratamento." },
+      { "letra": "C", "texto": "Oferecer atendimento exclusivamente preventivo nas unidades básicas." },
+      { "letra": "D", "texto": "Manter o isolamento e a institucionalização de pessoas com transtornos mentais." },
+      { "letra": "E", "texto": "Valorizar a reinserção social como principal forma de cuidado." }
+    ],
+    "correta": "D",
+    "explicacao": {
+      "correta": "D",
+      "justificativa": "Modelo manicomial (asilar): internações longas/permanentes, isolamento do convívio social/familiar, medicalização excessiva, violação de direitos humanos, 'guarda' em vez de tratamento. O paciente perde autonomia, vínculos, identidade. Base do movimento antimanicomial e Reforma Psiquiátrica Brasileira.",
+      "por_que_erradas": {
+        "A": "Cuidado comunitário/familiar = modelo substitutivo (CAPS, residências terapêuticas), OPPOSTO do manicomial.",
+        "B": "Participação nas decisões = autonomia, direito do usuário (Lei 10.216/2001), não existia no manicomial.",
+        "C": "Manicomial não era preventivo; era custódia/tratamento institucional intensivo.",
+        "E": "Reinserção social = objetivo da Reforma Psiquiátrica, não do modelo manicomial."
+      },
+      "referencia": "Lei 10.216/2001 (Reforma Psiquiátrica); Portaria GM/MS 3.088/2011 (Rede de Atenção Psicossocial); Basaglia, F. - A Instituição Negada."
+    },
+    "dificuldade": "facil",
+    "tags": ["modelo-manicomial", "reforma-psiquiátrica", "institucionalização", "direitos-humanos", "antimanicomial"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Manicomial = isolamento, internação longa, 'depósito' de pessoas.",
+      "Reforma Psiquiátrica = desinstitucionalização, CAPS, território, direitos.",
+      "Palavra-chave do manicomial: ISOLAMENTO."
+    ]
+  },
+  {
+    "id": "mental-4",
+    "materia": "mental",
+    "enunciado": "A Reforma Psiquiátrica Brasileira foi importante porque:",
+    "alternativas": [
+      { "letra": "A", "texto": "Defendeu a ampliação dos manicômios e do isolamento social." },
+      { "letra": "B", "texto": "Retirou os direitos das pessoas com transtornos mentais." },
+      { "letra": "C", "texto": "Propôs um cuidado mais humanizado, comunitário e respeitoso aos direitos das pessoas." },
+      { "letra": "D", "texto": "Determinou que todos os tratamentos fossem realizados em hospitais." },
+      { "letra": "E", "texto": "Substituiu o acompanhamento multiprofissional pelo isolamento." }
+    ],
+    "correta": "C",
+    "explicacao": {
+      "correta": "C",
+      "justificativa": "Reforma Psiquiátrica (Lei 10.216/2001): mudança de paradigma - do modelo asilar/manicomial para atenção psicossocial baseada em território, comunidade, direitos humanos. Criou CAPS (Centros de Atenção Psicossocial), residências terapêuticas, leitos em hospital geral, desospitalização. Foco: liberdade, cidadania, inclusão social, cuidado em liberdade.",
+      "por_que_erradas": {
+        "A": "OPPOSTO: Reforma FECHA manicômios, não amplia.",
+        "B": "OPPOSTO: Reforma GARANTE direitos (Lei 10.216/2001 Art. 1º-5º).",
+        "D": "OPPOSTO: Tratamento no território (CAPS), hospital geral só para agudos curtos.",
+        "E": "OPPOSTO: Reforma AMPLIA multiprofissional (psicólogo, assistente social, TO, enfermeiro, médico)."
+      },
+      "referencia": "Lei 10.216/2001; Portaria 3.088/2011 (RAPS); Movimento dos Trabalhadores em Saúde Mental; Conselho Nacional de Saúde."
+    },
+    "dificuldade": "facil",
+    "tags": ["reforma-psiquiátrica", "lei-10216", "caps", "desinstitucionalização", "direitos-humanos"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Reforma = humanização + comunidade + direitos.",
+      "CAPS = porta de entrada, substitui manicômio.",
+      "Lei 10.216/2001 = marco legal da Reforma."
+    ]
+  },
+  {
+    "id": "mental-5",
+    "materia": "mental",
+    "enunciado": "O que é epidemiologia e como ela contribui para o planejamento das ações de saúde mental?",
+    "alternativas": [
+      { "letra": "A", "texto": "É o estudo dos medicamentos utilizados em hospitais, sem relação com a população." },
+      { "letra": "B", "texto": "É o estudo da distribuição e dos fatores relacionados aos problemas de saúde, ajudando a identificar necessidades e planejar ações." },
+      { "letra": "C", "texto": "É uma técnica usada somente para diagnosticar individualmente transtornos mentais." },
+      { "letra": "D", "texto": "É o atendimento psicológico realizado exclusivamente em consultórios." },
+      { "letra": "E", "texto": "É o registro de dados sem utilidade para os serviços de saúde." }
+    ],
+    "correta": "B",
+    "explicacao": {
+      "correta": "B",
+      "justificativa": "Epidemiologia = estudo da distribuição, frequência e determinantes de eventos/estados relacionados à saúde em populações. Em saúde mental: identifica prevalência/incidência de transtornos, grupos vulneráveis, fatores de risco/proteção, uso de serviços. Essencial para planejar recursos (CAPS, leitos, equipes), definir prioridades, avaliar políticas.",
+      "por_que_erradas": {
+        "A": "Estudo de medicamentos = farmacoepidemiologia/farmacovigilância (subárea), não definição geral.",
+        "C": "Diagnóstico individual = clínica/psiquiatria, não epidemiologia (populacional).",
+        "D": "Atendimento psicológico = prática clínica, não epidemiologia.",
+        "E": "Dados epidemiológicos SÃO essenciais para gestão e planejamento (não 'sem utilidade')."
+      },
+      "referencia": "Last, J. M. - Dicionário de Epidemiologia; Ministério da Saúde - Epidemiologia em Saúde Mental; OMS - Mental Health Atlas."
+    },
+    "dificuldade": "media",
+    "tags": ["epidemiologia", "planejamento-saúde", "vigilância", "prevalência", "incidência", "caps"],
+    "tempoIdeal": 60,
+    "dicas": [
+      "Epidemiologia = POPULAÇÃO (não indivíduo).",
+      "Distribuição (quem, onde, quando) + Determinantes (por que).",
+      "Serve para PLANEJAR: onde colocar CAPS, quantos leitos, quais grupos priorizar."
+    ]
+  }
+]

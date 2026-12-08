@@ -1,0 +1,163 @@
+[
+  {
+    "id": "adm-1",
+    "materia": "adm",
+    "enunciado": "O planejamento na administração aplicada à enfermagem é o processo de:",
+    "alternativas": [
+      { "letra": "A", "texto": "Realizar tarefas sem estabelecer objetivos." },
+      { "letra": "B", "texto": "Definir objetivos, estabelecer prioridades e organizar ações para alcançar os resultados desejados." },
+      { "letra": "C", "texto": "Avaliar somente os resultados depois do atendimento." },
+      { "letra": "D", "texto": "Distribuir atividades sem considerar as necessidades do serviço." },
+      { "letra": "E", "texto": "Registrar exclusivamente os procedimentos realizados." }
+    ],
+    "correta": "B",
+    "explicacao": {
+      "correta": "B",
+      "justificativa": "Planejamento é a primeira função administrativa. Envolve definir onde se quer chegar (objetivos), o que é mais importante (prioridades) e como fazer (organização de ações). É um processo prospectivo e deliberado.",
+      "por_que_erradas": {
+        "A": "Realizar tarefas sem objetivos é improvisação, não planejamento.",
+        "C": "Avaliar apenas depois é controle tardio, não planejamento.",
+        "D": "Distribuir sem considerar necessidades ignora o diagnóstico situacional (etapa do planejamento).",
+        "E": "Registrar procedimentos é documentação/arquivo, não planejamento."
+      },
+      "referencia": "Ferreira, M. C. Administração em Enfermagem. Cap. 3 - Planejamento."
+    },
+    "dificuldade": "facil",
+    "tags": ["planejamento", "funções-administrativas", "gestão-enfermagem"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Planejamento = futuro (objetivos + prioridades + ações).",
+      "É a primeira função administrativa (PODC: Planejar, Organizar, Dirigir, Controlar).",
+      "Palavras-chave: 'definir', 'estabelecer', 'organizar', 'resultados desejados'."
+    ]
+  },
+  {
+    "id": "adm-2",
+    "materia": "adm",
+    "enunciado": "A função administrativa de direção está relacionada a:",
+    "alternativas": [
+      { "letra": "A", "texto": "Verificar apenas os custos e materiais da instituição." },
+      { "letra": "B", "texto": "Elaborar relatórios sem participação da equipe." },
+      { "letra": "C", "texto": "Orientar, liderar, comunicar e motivar a equipe para a realização das atividades." },
+      { "letra": "D", "texto": "Comparar os resultados alcançados com as metas estabelecidas." },
+      { "letra": "E", "texto": "Organizar documentos e arquivar prontuários." }
+    ],
+    "correta": "C",
+    "explicacao": {
+      "correta": "C",
+      "justificativa": "Direção (ou liderança) é a função de guiar pessoas. Envolve orientar (dar direção), liderar (influenciar), comunicar (trocar informações) e motivar (estimular) a equipe para executar o planejado.",
+      "por_que_erradas": {
+        "A": "Verificar custos/materiais é parte de controle ou organização, não direção.",
+        "B": "Relatórios sem participação é burocracia, não liderança.",
+        "D": "Comparar resultados com metas é a função CONTROLE.",
+        "E": "Organizar/arquivar é atividade operacional/administrativa, não direção."
+      },
+      "referencia": "Chiavenato, I. Introdução à Teoria Geral da Administração. Cap. 4."
+    },
+    "dificuldade": "facil",
+    "tags": ["direção", "liderança", "funções-administrativas", "motivação"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Direção = PESSOAS (orientar, liderar, comunicar, motivar).",
+      "Controle = RESULTADOS (comparar, corrigir).",
+      "Organização = ESTRUTURA (tarefas, recursos, processos).",
+      "Planejamento = FUTURO (objetivos, metas)."
+    ]
+  },
+  {
+    "id": "adm-3",
+    "materia": "adm",
+    "enunciado": "Na administração em enfermagem, o controle tem como principal finalidade:",
+    "alternativas": [
+      { "letra": "A", "texto": "Acompanhar as atividades e os resultados, compará-los com os objetivos estabelecidos e corrigir possíveis desvios." },
+      { "letra": "B", "texto": "Impedir que os profissionais participem das decisões." },
+      { "letra": "C", "texto": "Substituir o planejamento por ações improvisadas." },
+      { "letra": "D", "texto": "Distribuir tarefas sem acompanhar sua execução." },
+      { "letra": "E", "texto": "Realizar somente a contratação de profissionais." }
+    ],
+    "correta": "A",
+    "explicacao": {
+      "correta": "A",
+      "justificativa": "Controle é a função de verificar se o que foi planejado está sendo executado. Envolve: 1) medir/acompanhar, 2) comparar com o padrão (objetivos/metas), 3) corrigir desvios. Fecha o ciclo PDCA.",
+      "por_que_erradas": {
+        "B": "Controle não impede participação; bom controle envolve a equipe.",
+        "C": "Controle pressupõe planejamento; não o substitui.",
+        "D": "Distribuir sem acompanhar é ausência de controle.",
+        "E": "Contratação é função de organização/recursos humanos."
+      },
+      "referencia": "Ferreira, M. C. Administração em Enfermagem. Cap. 6 - Controle."
+    },
+    "dificuldade": "facil",
+    "tags": ["controle", "funções-administrativas", "pdca", "avaliação"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Controle = Medir + Comparar + Corrigir.",
+      "É a última função do ciclo PODC (fecha o ciclo).",
+      "Sem controle, não se sabe se o planejamento funcionou."
+    ]
+  },
+  {
+    "id": "adm-4",
+    "materia": "adm",
+    "enunciado": "A liderança autocrática é caracterizada por:",
+    "alternativas": [
+      { "letra": "A", "texto": "Decisões tomadas sempre em conjunto com toda a equipe." },
+      { "letra": "B", "texto": "Ausência de orientação por parte do responsável." },
+      { "letra": "C", "texto": "Liberdade total dos trabalhadores, sem acompanhamento." },
+      { "letra": "D", "texto": "Centralização das decisões no líder, com pouca participação dos membros da equipe." },
+      { "letra": "E", "texto": "Alternância obrigatória da liderança entre todos os profissionais." }
+    ],
+    "correta": "D",
+    "explicacao": {
+      "correta": "D",
+      "justificativa": "Liderança autocrática (ou autoritária): o líder centraliza as decisões, determina tarefas, não consulta a equipe, espera obediência. É eficiente em crises, mas desmotiva a longo prazo.",
+      "por_que_erradas": {
+        "A": "Decisões em conjunto = liderança democrática/participativa.",
+        "B": "Ausência de orientação = liderança liberal/laissez-faire.",
+        "C": "Liberdade total sem acompanhamento = laissez-faire.",
+        "E": "Alternância obrigatória não é estilo de liderança reconhecido na teoria clássica."
+      },
+      "referencia": "Kurt Lewin - Estilos de Liderança (1939); Chiavenato, Cap. 10."
+    },
+    "dificuldade": "facil",
+    "tags": ["liderança", "estilos-liderança", "autocrática", "gestão-pessoas"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "Autocrática = 'Auto' (si mesmo) + 'crática' (poder) = poder centralizado no líder.",
+      "Tríade clássica: Autocrática, Democrática, Liberal (Laissez-faire).",
+      "Autocrática: líder decide, equipe obedece."
+    ]
+  },
+  {
+    "id": "adm-5",
+    "materia": "adm",
+    "enunciado": "O prontuário eletrônico do paciente pode ser definido como:",
+    "alternativas": [
+      { "letra": "A", "texto": "Um sistema utilizado apenas para agendar consultas." },
+      { "letra": "B", "texto": "Um arquivo de acesso livre a qualquer pessoa." },
+      { "letra": "C", "texto": "Um documento destinado exclusivamente ao setor financeiro." },
+      { "letra": "D", "texto": "Um recurso que dispensa os registros da equipe de enfermagem." },
+      { "letra": "E", "texto": "Um sistema digital que reúne informações clínicas e assistenciais do paciente, permitindo seu registro e consulta por profissionais autorizados." }
+    ],
+    "correta": "E",
+    "explicacao": {
+      "correta": "E",
+      "justificativa": "O Prontuário Eletrônico do Paciente (PEP) é o registro digital das informações de saúde do paciente. Reúne dados clínicos, assistenciais, administrativos. Acesso restrito a profissionais autorizados (LGPD, sigilo profissional). Não dispensa registros de enfermagem - estes são parte essencial.",
+      "por_que_erradas": {
+        "A": "Agendamento é módulo separado (RIS/HIS), não o prontuário em si.",
+        "B": "Acesso livre viola sigilo profissional e LGPD. Acesso é restrito e auditado.",
+        "C": "Não é só financeiro; é clínico-assistencial principalmente.",
+        "D": "Registros de enfermagem SÃO parte do prontuário (Resolução COFEN 358/2009)."
+      },
+      "referencia": "Resolução CFM 1.821/2007; LGPD (Lei 13.709/2018); COFEN 358/2009."
+    },
+    "dificuldade": "facil",
+    "tags": ["prontuário-eletrônico", "informática-saúde", "lgpd", "registros-enfermagem"],
+    "tempoIdeal": 45,
+    "dicas": [
+      "PEP = digital + clínico/assistencial + acesso restrito (autorizados).",
+      "Não substitui registros de enfermagem - estes são obrigatórios no PEP.",
+      "LGPD e sigilo profissional regem o acesso."
+    ]
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "sus": {
+    "id": "sus",
+    "nome": "Legislação do SUS",
+    "cor": "#0066cc",
+    "icone": "⚖️",
+    "descricao": "Constituição, Leis 8.080/90 e 8.142/90, portarias"
+  },
+  "adm": {
+    "id": "adm",
+    "nome": "Administração Aplicada à Enfermagem",
+    "cor": "#008751",
+    "icone": "📋",
+    "descricao": "Planejamento, organização, direção, controle, liderança"
+  },
+  "primeiros": {
+    "id": "primeiros",
+    "nome": "Primeiros Socorros",
+    "cor": "#e63946",
+    "icone": "🚑",
+    "descricao": "Urgência, PCR, RCP, DEA, APH"
+  },
+  "ribeirinha": {
+    "id": "ribeirinha",
+    "nome": "Saúde Ribeirinha e Quilombola",
+    "cor": "#6a4c93",
+    "icone": "🌿",
+    "descricao": "Populações tradicionais, equidade, atenção diferenciada"
+  },
+  "mental": {
+    "id": "mental",
+    "nome": "Saúde Mental",
+    "cor": "#f4a261",
+    "icone": "🧠",
+    "descricao": "Modelo manicomial, Reforma Psiquiátrica, epidemiologia"
+  },
+  "informatica": {
+    "id": "informatica",
+    "nome": "Informática Aplicada à Enfermagem",
+    "cor": "#2a9d8f",
+    "icone": "💻",
+    "descricao": "RES, indicadores, privacidade, prontuário eletrônico"
+  }
+}

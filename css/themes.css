@@ -1,0 +1,74 @@
+/* Additional Theme Utilities */
+
+/* Font Families */
+.font-system { font-family: var(--font-sans); }
+.font-sans { font-family: var(--font-sans); }
+.font-serif { font-family: var(--font-serif); }
+.font-mono { font-family: var(--font-mono); }
+
+/* Font Sizes (applied via JS) */
+html { font-size: 16px; }
+html[data-font-size="14"] { font-size: 14px; }
+html[data-font-size="15"] { font-size: 15px; }
+html[data-font-size="16"] { font-size: 16px; }
+html[data-font-size="17"] { font-size: 17px; }
+html[data-font-size="18"] { font-size: 18px; }
+html[data-font-size="19"] { font-size: 19px; }
+html[data-font-size="20"] { font-size: 20px; }
+html[data-font-size="21"] { font-size: 21px; }
+html[data-font-size="22"] { font-size: 22px; }
+
+/* High Contrast Overrides */
+[data-theme="high-contrast"] .btn-primary { background: #ff0; color: #000; border-color: #ff0; }
+[data-theme="high-contrast"] .btn-secondary { background: #000; color: #fff; border-color: #fff; }
+[data-theme="high-contrast"] .card, [data-theme="high-contrast"] .modal, [data-theme="high-contrast"] .question-card { border-color: #fff; }
+[data-theme="high-contrast"] .alternative { border-color: #fff; }
+[data-theme="high-contrast"] .alternative:hover, [data-theme="high-contrast"] .alternative:has(input:checked) { background: #ff0; color: #000; border-color: #ff0; }
+[data-theme="high-contrast"] .alternative-letter { border-color: #fff; color: #fff; }
+[data-theme="high-contrast"] .alternative:has(input:checked) .alternative-letter { background: #fff; border-color: #fff; color: #000; }
+[data-theme="high-contrast"] .progress-bar { background: #fff; }
+[data-theme="high-contrast"] .input, [data-theme="high-contrast"] .select, [data-theme="high-contrast"] .textarea { border-color: #fff; background: #000; color: #fff; }
+[data-theme="high-contrast"] .toggle-slider { background: #fff; }
+[data-theme="high-contrast"] .toggle input:checked + .toggle-slider { background: #ff0; }
+[data-theme="high-contrast"] .radio-group label { border-color: #fff; }
+[data-theme="high-contrast"] .radio-group label:has(input:checked) { background: #ff0; color: #000; border-color: #ff0; }
+[data-theme="high-contrast"] .checkbox-box { border-color: #fff; }
+[data-theme="high-contrast"] .checkbox input:checked + .checkbox-box { background: #ff0; border-color: #ff0; }
+[data-theme="high-contrast"] .score-circle { background: conic-gradient(#ff0 0deg, #fff 0deg); }
+[data-theme="high-contrast"] .score-circle::before { background: #000; }
+[data-theme="high-contrast"] .stat-item { border-color: #fff; }
+[data-theme="high-contrast"] .history-item { border-color: #fff; }
+[data-theme="high-contrast"] .history-item-header { border-color: #fff; }
+[data-theme="high-contrast"] .history-detail-row { border-color: #fff; }
+[data-theme="high-contrast"] .breakdown-track { background: #fff; }
+[data-theme="high-contrast"] .heatmap-day { background: #fff; }
+[data-theme="high-contrast"] #weak-list li { border-color: #fff; }
+
+/* Focus Visible Toggle */
+:root:not([data-focus-visible="true"]) :focus:not(:focus-visible) { box-shadow: none; }
+
+/* Screen Reader Optimizations */
+[data-screen-reader="true"] .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+
+/* Print Styles */
+@media print {
+  .app-header, .drawer, .drawer-backdrop, .sim-header, .question-footer, .feedback-overlay, .modal, .install-banner, .toast-container, .screen-actions, .header-actions { display: none !important; }
+  main { padding-top: 0; }
+  .screen { display: block !important; min-height: auto; page-break-inside: avoid; }
+  .question-card { break-inside: avoid; margin: 0; box-shadow: none; border: 1px solid #ccc; }
+  .alternative { border: 1px solid #ccc; break-inside: avoid; }
+  .alternative:has(input:checked) { background: #e6f0fa !important; border-color: #0066cc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .feedback-overlay { position: static; background: none; }
+  .feedback-content { box-shadow: none; border: 1px solid #ccc; }
+  .score-circle { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Landscape Mobile Adjustments */
+@media (max-height: 500px) and (orientation: landscape) {
+  .app-header { height: 48px; }
+  main { padding-top: 48px; }
+  .sim-header { padding: var(--space-2) var(--space-3); }
+  .question-card { padding: var(--space-3); }
+  .modal-content { max-height: 95vh; }
+  .modal-body { max-height: 50vh; }
+}
