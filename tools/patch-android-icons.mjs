@@ -5,7 +5,7 @@
  * Roda depois de `cap add android`/`cap sync android`. Não sobrescreve nada
  * fora de res/, e é idempotente (pode rodar quantas vezes quiser).
  */
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,6 +62,17 @@ await writeFile(join(anydpi, 'ic_launcher_round.xml'), adaptive);
 console.log('icon  mipmap-anydpi-v26/{ic_launcher,ic_launcher_round}.xml');
 
 // 5. splash com a marca sobre o azul da app
+//    O template do Capacitor traz drawable/splash.png — removemos para não
+//    conflitar com o splash.xml (mesmo nome de recurso = "Duplicate resources").
+for (const dir of await readdir(RES)) {
+  if (!dir.startsWith('drawable')) continue;
+  const png = join(RES, dir, 'splash.png');
+  if (existsSync(png)) {
+    await rm(png);
+    console.log(`icon  removido ${dir}/splash.png (conflito)`);
+  }
+}
+
 const drawable = join(RES, 'drawable');
 await mkdir(drawable, { recursive: true });
 await writeFile(
