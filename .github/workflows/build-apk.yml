@@ -3,10 +3,11 @@ name: Build APK
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -81,6 +82,36 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      # Releases só em tag (git tag v1.1.0 && git push origin v1.1.0).
+      # Push na main gera apenas artifact, para não poluir a aba Releases.
+      - name: Preparar nome do APK com a versão
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk \
+             "simulado-2semestre-${GITHUB_REF_NAME}-debug.apk"
+          sha256sum "simulado-2semestre-${GITHUB_REF_NAME}-debug.apk" | tee checksum.txt
+
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            simulado-2semestre-*-debug.apk
+            checksum.txt
+          generate_release_notes: true
+          body: |
+            ## 📲 Como instalar
+
+            1. Baixe o `.apk` abaixo
+            2. Android → **Configurações → Segurança → Instalar apps desconhecidos** → permitir para o app do download
+            3. Abra o arquivo e toque em **Instalar**
+
+            Assinado com chave de **debug** (uso pessoal e distribuição com a turma; não serve para a Play Store).
+
+            **Web/PWA:** https://epzzin.github.io/simulado-segundo-semestre/
+
+            Confira a integridade com `sha256sum` usando o `checksum.txt` anexado.
 
       - name: Summary
         run: |

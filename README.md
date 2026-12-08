@@ -97,6 +97,19 @@ Baixar o APK da última run:
 gh run download --name simulado-apk-debug
 ```
 
+### Publicar uma versão (Release)
+Push na `main` gera **artifact** (não cria Release, para não poluir). Release sai por tag:
+
+```bash
+git tag v1.0.1 -m "correções de questões"
+git push origin v1.0.1
+```
+
+O workflow então publica em **Releases** o `simulado-2semestre-v1.0.1-debug.apk` + `checksum.txt`
+(SHA-256) com notas geradas automaticamente.
+
+Releases publicadas: <https://github.com/Epzzin/simulado-segundo-semestre/releases>
+
 O APK é assinado com a chave de **debug** do Android: instala normalmente
 (CONFIGURAÇÕES → instalar apps desconhecidos), serve para uso pessoal e para
 distribuir com a turma. Não serve para publicar na Play Store.
