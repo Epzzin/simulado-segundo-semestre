@@ -45,6 +45,9 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Apply Android version
+        run: node tools/patch-android-version.mjs
+
       - name: Apply app icons and splash
         run: node tools/patch-android-icons.mjs
 
