@@ -145,17 +145,7 @@ function exportHistory() {
 function showSessionReview(sessionId) {
   const session = store.state.history.find(h => h.id === sessionId);
   if (!session) return;
-  
-  // Reuse review modal from result.js
-  import('./result.js').then(m => {
-    // Create a temporary session state for review
-    const originalSession = store.state.session;
-    const originalAnswers = store.state.answers;
-    store.set({ session, answers: session.answers });
-    m.showReview();
-    // Restore after modal closes (hack: setTimeout)
-    setTimeout(() => {
-      store.set({ session: originalSession, answers: originalAnswers });
-    }, 100);
-  });
+
+  // result.js exporta showReview(session, answers) — funciona com histórico
+  import('./result.js').then(m => m.showReview(session, session.answers || []));
 }

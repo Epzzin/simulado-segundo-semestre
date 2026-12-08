@@ -99,8 +99,9 @@ function setupEventListeners() {
   });
 }
 
-function showReview() {
-  const { session, answers } = store.state;
+export function showReview(sessionData, answersData) {
+  const session = sessionData || store.state.session;
+  const answers = answersData || store.state.answers;
   if (!session) return;
 
   // Create review modal

@@ -1,5 +1,7 @@
 /* Utility Functions */
 
+import { store } from './state.js';
+
 export const utils = {
   // Generate unique ID
   uid() {
@@ -303,7 +305,3 @@ export const utils = {
     return template.content;
   }
 };
-
-// Import store lazily to avoid circular dependency
-let store;
-import('./state.js').then(m => { store = m.store; });
