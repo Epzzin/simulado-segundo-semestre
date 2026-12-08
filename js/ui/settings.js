@@ -4,9 +4,15 @@ import { store, actions } from '../state.js';
 import { storage } from '../storage.js';
 import { utils } from '../utils.js';
 
+let bound = false;
+
 export function initSettings() {
   loadSettingsToForm();
-  setupEventListeners();
+
+  if (!bound) {
+    bound = true;
+    setupEventListeners();
+  }
 }
 
 function loadSettingsToForm() {

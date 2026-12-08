@@ -5,6 +5,8 @@ import { scoring } from '../scoring.js';
 import { utils } from '../utils.js';
 import { charts } from '../charts.js';
 
+let bound = false;
+
 export function initResult() {
   const scoreData = selectors.getSessionScore(store.state);
   if (!scoreData) {
@@ -13,7 +15,11 @@ export function initResult() {
   }
 
   renderResult(scoreData);
-  setupEventListeners();
+
+  if (!bound) {
+    bound = true;
+    setupEventListeners();
+  }
 }
 
 function renderResult(scoreData) {

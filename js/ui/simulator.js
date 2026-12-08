@@ -6,6 +6,8 @@ import { utils } from '../utils.js';
 
 let timerInterval = null;
 let questionStartTime = 0;
+let bound = false;
+let unsubscribe = null;
 
 export function initSimulator() {
   // Show timer based on settings
@@ -15,30 +17,36 @@ export function initSimulator() {
   // Render first question
   renderQuestion();
 
-  // Event listeners
-  document.getElementById('btn-hint').addEventListener('click', showHint);
-  document.getElementById('btn-skip').addEventListener('click', skipQuestion);
-  document.getElementById('btn-confirm').addEventListener('click', confirmAnswer);
-  document.getElementById('btn-next').addEventListener('click', nextQuestion);
-  document.getElementById('btn-hint-confirm').addEventListener('click', useHint);
-  document.getElementById('btn-hint-cancel').addEventListener('click', () => actions.closeModal());
+  if (!bound) {
+    bound = true;
 
-  // Modal backdrop clicks
-  document.getElementById('modal-hint').addEventListener('click', (e) => {
-    if (e.target === e.currentTarget) actions.closeModal();
-  });
-  document.querySelector('#modal-hint .modal-close').addEventListener('click', () => actions.closeModal());
+    // Event listeners (elementos são estáticos: bind só na primeira vez)
+    document.getElementById('btn-hint').addEventListener('click', showHint);
+    document.getElementById('btn-skip').addEventListener('click', skipQuestion);
+    document.getElementById('btn-confirm').addEventListener('click', confirmAnswer);
+    document.getElementById('btn-next').addEventListener('click', nextQuestion);
+    document.getElementById('btn-hint-confirm').addEventListener('click', useHint);
+    document.getElementById('btn-hint-cancel').addEventListener('click', () => actions.closeModal());
 
-  // Feedback overlay
-  document.getElementById('feedback-overlay').addEventListener('click', (e) => {
-    if (e.target === e.currentTarget) nextQuestion();
-  });
+    // Modal backdrop clicks
+    document.getElementById('modal-hint').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) actions.closeModal();
+    });
+    document.querySelector('#modal-hint .modal-close').addEventListener('click', () => actions.closeModal());
 
-  // Keyboard shortcuts
+    // Feedback overlay
+    document.getElementById('feedback-overlay').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) nextQuestion();
+    });
+  }
+
+  // Keyboard shortcuts: cleanupSimulator remove, então re-registra a cada visita
+  document.removeEventListener('keydown', handleKeydown);
   document.addEventListener('keydown', handleKeydown);
 
-  // Store subscriptions
-  store.subscribe((prop) => {
+  // Store subscription: garante uma só (re-assina a cada visita)
+  if (unsubscribe) unsubscribe();
+  unsubscribe = store.subscribe((prop) => {
     if (prop === 'currentQuestionIndex' || prop === 'session') {
       renderQuestion();
     }
@@ -342,4 +350,8 @@ function nextQuestion() {
 export function cleanupSimulator() {
   stopTimer();
   document.removeEventListener('keydown', handleKeydown);
+  if (unsubscribe) {
+    unsubscribe();
+    unsubscribe = null;
+  }
 }

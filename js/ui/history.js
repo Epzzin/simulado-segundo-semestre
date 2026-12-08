@@ -4,10 +4,16 @@ import { store, actions, selectors } from '../state.js';
 import { storage } from '../storage.js';
 import { utils } from '../utils.js';
 
+let bound = false;
+
 export function initHistory() {
   renderHistory();
-  setupEventListeners();
-  setupFilters();
+
+  if (!bound) {
+    bound = true;
+    setupEventListeners();
+    setupFilters();
+  }
 }
 
 function renderHistory() {

@@ -4,13 +4,18 @@ import { store, selectors } from '../state.js';
 import { utils } from '../utils.js';
 import { charts } from '../charts.js';
 
+let bound = false;
+
 export function initPerformance() {
   renderPerformance();
-  
-  // Re-render on history changes
-  store.subscribe((prop) => {
-    if (prop === 'history') renderPerformance();
-  });
+
+  if (!bound) {
+    bound = true;
+    // Re-render on history changes (uma única assinatura)
+    store.subscribe((prop) => {
+      if (prop === 'history') renderPerformance();
+    });
+  }
 }
 
 function renderPerformance() {
