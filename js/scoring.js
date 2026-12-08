@@ -3,70 +3,10 @@
 import { store, selectors } from './state.js';
 
 export const scoring = {
-  // Calculate score for current session
+  // Cálculo canônico vive em state.js (selectors.getSessionScore).
+  // Aqui só delegamos, para não existirem duas fórmulas divergentes.
   calculate() {
-    const state = store.state;
-    const { session, answers, scoreCorrect, scoreWrong, scoreSkip, scoreHint, scoreTimeBonus } = state;
-    if (!session || !answers.length) return null;
-
-    let totalPoints = 0;
-    let maxPossible = 0;
-    let correct = 0, wrong = 0, skipped = 0, hintsUsed = 0;
-    let totalTime = 0;
-    const bySubject = {};
-
-    session.questions.forEach((q, i) => {
-      const answer = answers[i];
-      const idealTime = q.tempoIdeal || 60;
-      const maxForQuestion = scoreCorrect * (1 + scoreTimeBonus / 100);
-      maxPossible += maxForQuestion;
-
-      if (!answer) return;
-
-      totalTime += answer.time || 0;
-
-      if (answer.skipped) {
-        skipped++;
-        totalPoints += scoreSkip;
-      } else if (answer.correct) {
-        correct++;
-        const timeRatio = Math.max(0, (idealTime - (answer.time || idealTime)) / idealTime);
-        const timeBonus = timeRatio * (scoreTimeBonus / 100);
-        totalPoints += scoreCorrect * (1 + timeBonus);
-      } else {
-        wrong++;
-        totalPoints += scoreWrong;
-      }
-
-      if (answer.usedHint) {
-        hintsUsed++;
-        totalPoints += scoreHint;
-      }
-
-      // By subject breakdown
-      const subj = q.materia;
-      if (!bySubject[subj]) bySubject[subj] = { total: 0, correct: 0, skipped: 0, points: 0 };
-      bySubject[subj].total++;
-      if (answer.correct) bySubject[subj].correct++;
-      if (answer.skipped) bySubject[subj].skipped++;
-    });
-
-    const avgTime = answers.filter(a => a).length ? totalTime / answers.filter(a => a).length : 0;
-    const finalScore = maxPossible > 0 ? Math.max(0, Math.min(10, (totalPoints / maxPossible) * 10)) : 0;
-
-    return {
-      score: Math.round(finalScore * 10) / 10,
-      rawPoints: Math.round(totalPoints),
-      maxPoints: Math.round(maxPossible),
-      correct,
-      wrong,
-      skipped,
-      hintsUsed,
-      avgTime: Math.round(avgTime),
-      totalTime: Math.round(totalTime),
-      bySubject,
-      percentage: maxPossible > 0 ? Math.round((totalPoints / maxPossible) * 100) : 0
-    };
+    return selectors.getSessionScore(store.state);
   },
 
   // Get score color class

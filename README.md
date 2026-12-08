@@ -12,7 +12,7 @@
 - **Simulado configurável**: embaralhar, timer, nº de questões por matéria
 - **Feedback imediato**: explicação do porquê acertou/errou/pulou
 - **Dicas com penalidade** (-10 pts): 4 tipos de dica por questão
-- **Pontuação**: baseada em acertos + bônus de tempo - penalidades
+- **Pontuação**: nota 0–10 pelo acerto (acertos ÷ total) — o tempo não altera a nota, só aparece no resultado como tempo médio. Dica custa −10, erro −2 (ajustável)
 - **Histórico persistente** (localStorage + IndexedDB): exporta/importa JSON
 - **Dashboard de desempenho**: evolução temporal, radar por matéria, heatmap GitHub-style, pontos fracos, metas (streak/semanal)
 - **Personalização completa**: tema (claro/escuro/alto contraste), fonte, tamanho, pesos de pontuação, sons, vibração, acessibilidade

@@ -30,7 +30,6 @@ function loadSettingsToForm() {
   document.getElementById('score-wrong').value = state.scoreWrong;
   document.getElementById('score-skip').value = state.scoreSkip;
   document.getElementById('score-hint').value = state.scoreHint;
-  document.getElementById('score-time-bonus').value = state.scoreTimeBonus;
   
   // Accessibility
   document.getElementById('setting-high-contrast').checked = state.highContrast;
@@ -80,7 +79,6 @@ function setupEventListeners() {
   document.getElementById('score-wrong').addEventListener('change', (e) => actions.setScoreWrong(parseInt(e.target.value) || 0));
   document.getElementById('score-skip').addEventListener('change', (e) => actions.setScoreSkip(parseInt(e.target.value) || 0));
   document.getElementById('score-hint').addEventListener('change', (e) => actions.setScoreHint(parseInt(e.target.value) || 0));
-  document.getElementById('score-time-bonus').addEventListener('change', (e) => actions.setScoreTimeBonus(parseInt(e.target.value) || 0));
   
   // Accessibility
   document.getElementById('setting-high-contrast').addEventListener('change', (e) => {
@@ -129,8 +127,7 @@ async function saveAllSettings() {
     scoreCorrect: store.state.scoreCorrect,
     scoreWrong: store.state.scoreWrong,
     scoreSkip: store.state.scoreSkip,
-    scoreHint: store.state.scoreHint,
-    scoreTimeBonus: store.state.scoreTimeBonus
+    scoreHint: store.state.scoreHint
   };
   await storage.saveSettings(settings);
 }

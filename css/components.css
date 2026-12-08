@@ -262,6 +262,7 @@
 .settings-sections { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-6); }
 .settings-section { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-5); }
 .settings-section h3 { font-size: var(--text-lg); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); }
+.settings-note { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--fg-muted); line-height: 1.5; }
 .settings-section fieldset { margin-bottom: var(--space-4); }
 .settings-section fieldset:last-child { margin-bottom: 0; }
 .score-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-3); }

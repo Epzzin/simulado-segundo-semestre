@@ -48,7 +48,6 @@ export const initialState = {
   scoreWrong: -2,
   scoreSkip: 0,
   scoreHint: -10,
-  scoreTimeBonus: 50,
 
   // Subjects (populated from data)
   subjects: {},
@@ -113,22 +112,25 @@ export const selectors = {
 };
 
 // Scoring calculation
+// Nota 0-10 = pontos obtidos / teto de acertos. Tempo NÃO entra na nota
+// (serve só como informação de desempenho: avgTime/totalTime).
 function calculateScore(state) {
-  const { session, answers, scoreCorrect, scoreWrong, scoreSkip, scoreHint, scoreTimeBonus } = state;
+  const { session, answers, scoreCorrect, scoreWrong, scoreSkip, scoreHint } = state;
   if (!session) return null;
 
   let totalPoints = 0;
   let maxPossible = 0;
   let correct = 0, wrong = 0, skipped = 0, hintsUsed = 0;
   let totalTime = 0;
+  let answered = 0;
 
   session.questions.forEach((q, i) => {
-    const answer = answers[i];
-    const idealTime = q.tempoIdeal || 60;
-    maxPossible += scoreCorrect * (1 + scoreTimeBonus / 100);
+    maxPossible += scoreCorrect;
 
+    const answer = answers[i];
     if (!answer) return;
 
+    answered++;
     totalTime += answer.time || 0;
 
     if (answer.skipped) {
@@ -136,8 +138,7 @@ function calculateScore(state) {
       totalPoints += scoreSkip;
     } else if (answer.correct) {
       correct++;
-      const timeBonus = Math.max(0, (idealTime - (answer.time || idealTime)) / idealTime) * (scoreTimeBonus / 100);
-      totalPoints += scoreCorrect * (1 + timeBonus);
+      totalPoints += scoreCorrect;
     } else {
       wrong++;
       totalPoints += scoreWrong;
@@ -149,13 +150,15 @@ function calculateScore(state) {
     }
   });
 
-  const avgTime = answers.length ? totalTime / answers.length : 0;
-  const finalScore = maxPossible > 0 ? Math.max(0, Math.min(10, (totalPoints / maxPossible) * 10)) : 0;
+  const capped = Math.max(0, Math.min(maxPossible, totalPoints));
+  const finalScore = maxPossible > 0 ? (capped / maxPossible) * 10 : 0;
+  const avgTime = answered ? totalTime / answered : 0;
 
   return {
     score: Math.round(finalScore * 10) / 10,
-    rawPoints: Math.round(totalPoints),
+    rawPoints: Math.round(capped),
     maxPoints: Math.round(maxPossible),
+    percentage: maxPossible > 0 ? Math.round((capped / maxPossible) * 100) : 0,
     correct,
     wrong,
     skipped,
@@ -197,7 +200,6 @@ export const actions = {
   setScoreWrong: (v) => store.set({ scoreWrong: v }),
   setScoreSkip: (v) => store.set({ scoreSkip: v }),
   setScoreHint: (v) => store.set({ scoreHint: v }),
-  setScoreTimeBonus: (v) => store.set({ scoreTimeBonus: v }),
 
   setSubjects: (subjects) => store.set({ subjects, selectedSubjects: Object.keys(subjects) }),
   toggleSubject: (id) => {
@@ -333,7 +335,7 @@ export const actions = {
   },
 
   saveSession: () => {
-    const { session, answers, totalTime, hintsUsed, skippedQuestions, scoreCorrect, scoreWrong, scoreSkip, scoreHint, scoreTimeBonus } = store.state;
+    const { session, answers, totalTime, hintsUsed, skippedQuestions, scoreCorrect, scoreWrong, scoreSkip, scoreHint } = store.state;
     if (!session) return;
 
     const scoreData = calculateScore({
@@ -346,8 +348,7 @@ export const actions = {
       scoreCorrect,
       scoreWrong,
       scoreSkip,
-      scoreHint,
-      scoreTimeBonus
+      scoreHint
     });
 
     const historyEntry = {
