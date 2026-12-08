@@ -1,0 +1,18 @@
+# Dependências e artefatos de build
+node_modules/
+www/
+/android/
+.gradle/
+build/
+
+# Assinatura (NUNCA commitar em repo público)
+*.jks
+*.keystore
+keystore.jks
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

@@ -58,6 +58,11 @@
 ├── data/
 │   ├── subjects.json
 │   └── questions_*.json # 6 question banks
+├── tools/
+│   ├── build-web.mjs        # gera www/ (webDir do Capacitor)
+│   ├── make_icons.py        # gera ícones PWA/Android (Pillow)
+│   └── patch-android-icons.mjs
+├── resources/android/   # mipmaps + splash gerados (versionados)
 ├── assets/icons/        # PWA icons
 └── .github/workflows/
     └── build-apk.yml    # GitHub Actions → APK
@@ -80,16 +85,35 @@ python3 -m http.server 8080
 
 ### Build do APK (GitHub Actions)
 O workflow `.github/workflows/build-apk.yml` roda a cada push na `main`:
-1. Instala Node, Java 17, Android SDK
-2. `npx cap sync android`
-2. `./gradlew assembleRelease`
-3. Sobe o `app-release.apk` no **Releases** do repo
+1. `npm ci` (Capacitor 7) + Java 21 + Android SDK 35
+2. `npm run build:web` → gera `www/`
+3. `npx cap add android` + `tools/patch-android-icons.mjs` (ícones e splash)
+4. `npx cap sync android`
+5. `./gradlew assembleDebug`
+6. Sobe `app-debug.apk` como **artifact** da run (`simulado-apk-debug`)
 
-> **Para assinar com sua chave:** crie `keystore.jks` e adicione secrets no repo:
-> - `KEYSTORE_PASSWORD`
-> - `KEY_ALIAS`
-> - `KEY_PASSWORD`
-> O workflow usa `android.injected.signing.*` do Gradle.
+Baixar o APK da última run:
+```bash
+gh run download --name simulado-apk-debug
+```
+
+O APK é assinado com a chave de **debug** do Android: instala normalmente
+(CONFIGURAÇÕES → instalar apps desconhecidos), serve para uso pessoal e para
+distribuir com a turma. Não serve para publicar na Play Store.
+
+> **Publicar na Play Store** exige release assinado com chave própria. Nesse caso:
+> gere `keystore.jks` (`keytool -genkeypair ...`), guarde as senhas, adicione os
+> secrets `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` (e a keystore em
+> base64) e troque `assembleDebug` por `assembleRelease` com
+> `android.injected.signing.*`. **Nunca** commite a keystore em repo público.
+
+### Scripts
+```bash
+npm run build:web        # copia PWA para www/
+npm run icons            # regenera ícones (precisa de Python + Pillow)
+npm run android:sync     # build:web + ícones + cap sync
+npm run android:apk      # gera o APK localmente (precisa de Android SDK + JDK 21)
+```
 
 ## 📦 Adicionar/Editar Questões
 

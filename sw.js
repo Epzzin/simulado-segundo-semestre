@@ -1,5 +1,5 @@
 /* Service Worker - Simulado 2º Semestre */
-const CACHE_NAME = 'simulado-v1';
+const CACHE_NAME = 'simulado-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -28,7 +28,12 @@ const STATIC_ASSETS = [
   './data/questions_primeiros.json',
   './data/questions_ribeirinha.json',
   './data/questions_mental.json',
-  './data/questions_informatica.json'
+  './data/questions_informatica.json',
+  './assets/icons/icon.svg',
+  './assets/icons/favicon-32.png',
+  './assets/icons/apple-touch-icon.png',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png'
 ];
 
 // Install - cache static assets
