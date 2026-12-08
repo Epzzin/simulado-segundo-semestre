@@ -310,8 +310,9 @@ async function installApp() {
 
 async function dismissInstall() {
   document.getElementById('install-banner')?.classList.add('hidden');
+  actions.dismissInstall();
+  deferredPrompt = null;
   await storage.setInstallDismissed(true);
-  actions.setInstallPrompt(null);
 }
 
 /* ------------------------------------------------------------------ */

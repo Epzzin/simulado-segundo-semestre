@@ -56,7 +56,7 @@ function bindEvents() {
       `${selected.length} ${selected.length === 1 ? 'matéria' : 'matérias'} · até ${total} ${total === 1 ? 'questão' : 'questões'}`;
 
     // Reflect the saved preferences in the sheet.
-    document.getElementById('opt-shuffle').checked = store.state.shuffleDefault !== false;
+    document.getElementById('opt-shuffle').checked = store.state.shuffleDefault === true;
     document.getElementById('opt-timer').checked = store.state.showTimer !== false;
     document.getElementById('opt-qty').value = 'all';
 

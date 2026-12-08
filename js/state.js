@@ -40,7 +40,7 @@ export const initialState = {
   highContrast: false,
 
   // Simulator settings
-  shuffleDefault: true,
+  shuffleDefault: false,
   showTimer: true,
   soundEnabled: true,
   vibrateEnabled: true,
@@ -257,7 +257,7 @@ export const actions = {
   dismissInstall: () => store.set({ installDismissed: true }),
 
   startSession: (config) => {
-    const { shuffle = true, timer = true, qty = 'all' } = config || {};
+    const { shuffle = false, timer = true, qty = 'all' } = config || {};
     const selectedIds = store.state.selectedSubjects;
     let questions = [];
 

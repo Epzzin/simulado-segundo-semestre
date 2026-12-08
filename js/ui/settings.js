@@ -44,8 +44,10 @@ function loadSettingsToForm() {
 }
 
 function setupEventListeners() {
+  const form = document.getElementById('form-settings');
+
   // Theme
-  form.querySelectorAll('input[name="theme"]').forEach(radio => {
+  form?.querySelectorAll('input[name="theme"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
       actions.setTheme(e.target.value);
       applyTheme(e.target.value);
