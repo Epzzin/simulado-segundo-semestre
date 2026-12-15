@@ -69,6 +69,8 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
           keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey >/dev/null \
             && echo "Chave de assinatura estável restaurada."
+          echo "keystore sha256: $(sha256sum ~/.android/debug.keystore | cut -d' ' -f1)"
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -i "SHA256:"
 
       - name: Build debug APK
         working-directory: android
@@ -93,6 +95,11 @@ jobs:
           done
           echo "::error::Gradle falhou nas 3 tentativas"
           exit 1
+
+      - name: Print signing certificate
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs \
+            android/app/build/outputs/apk/debug/app-debug.apk | grep -i SHA256
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
