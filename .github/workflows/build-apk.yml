@@ -65,12 +65,18 @@ jobs:
             echo "::error::Secret ANDROID_KEYSTORE_BASE64 ausente — update in-place quebraria."
             exit 1
           fi
-          mkdir -p ~/.android
-          printf '%s' "$KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
-          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey >/dev/null \
+          KEYSTORE_PATH="${RUNNER_TEMP:-/tmp}/debug.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          echo "ANDROID_DEBUG_KEYSTORE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass android -alias androiddebugkey >/dev/null \
             && echo "Chave de assinatura estável restaurada."
-          echo "keystore sha256: $(sha256sum ~/.android/debug.keystore | cut -d' ' -f1)"
-          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -i "SHA256:"
+          echo "keystore sha256: $(sha256sum "$KEYSTORE_PATH" | cut -d' ' -f1)"
+          keytool -list -v -keystore "$KEYSTORE_PATH" -storepass android -alias androiddebugkey | grep -i "SHA256:"
+
+      # O template não define signingConfigs: sem este patch o AGP ignora a
+      # chave restaurada e gera uma nova a cada run (assinatura efêmera).
+      - name: Apply stable signing config
+        run: node tools/patch-android-signing.mjs
 
       - name: Build debug APK
         working-directory: android
