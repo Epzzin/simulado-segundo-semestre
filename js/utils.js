@@ -64,6 +64,24 @@ export const utils = {
     return utils.formatDate(isoString, { hour: undefined, minute: undefined });
   },
 
+  // Format time as MM:SS
+  formatTime(seconds) {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  },
+
+  // Format time as H:MM:SS for long sessions
+  formatLongTime(seconds) {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  },
+
   // Get day key for heatmap (YYYY-MM-DD)
   getDayKey(date = new Date()) {
     return date.toISOString().split('T')[0];

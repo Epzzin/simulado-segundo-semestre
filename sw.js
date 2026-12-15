@@ -1,5 +1,5 @@
 /* Service Worker - Simulado 2º Semestre */
-const CACHE_NAME = 'simulado-v4';
+const CACHE_NAME = 'simulado-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',

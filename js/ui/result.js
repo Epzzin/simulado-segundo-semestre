@@ -21,13 +21,15 @@ export function initResult() {
     actions.saveSession({ silent: true, redirect: false });
   }
 
-  renderResult(scoreData);
-  syncSavedState();
-
+  // Bind actions FIRST: a future render error must never leave the
+  // result buttons dead (that exact failure shipped once).
   if (!bound) {
     bound = true;
     setupEventListeners();
   }
+
+  renderResult(scoreData);
+  syncSavedState();
 }
 
 function renderResult(scoreData) {
