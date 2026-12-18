@@ -68,6 +68,9 @@ export function initSimulator() {
 function handleKeydown(e) {
   if (store.state.currentScreen !== 'simulator') return;
   if (store.state.modalOpen || document.getElementById('feedback-overlay').classList.contains('hidden') === false) return;
+  const tag = e.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+  if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; // native activation, no double action
 
   // 1-5 or A-E for alternatives
   if (e.key >= '1' && e.key <= '5') {
@@ -112,7 +115,16 @@ function renderQuestion() {
   document.getElementById('sim-counter').textContent = `${currentQuestionIndex + 1} / ${session.questions.length}`;
   const progress = ((currentQuestionIndex + 1) / session.questions.length) * 100;
   document.getElementById('progress-fill').style.width = `${progress}%`;
-  document.getElementById('progress-fill').setAttribute('aria-valuenow', Math.round(progress));
+  const progressBar = document.getElementById('sim-progress');
+  if (progressBar) {
+    progressBar.setAttribute('aria-valuenow', Math.round(progress));
+    progressBar.setAttribute('aria-valuetext', `${currentQuestionIndex + 1} de ${session.questions.length}`);
+  }
+  const srStatus = document.getElementById('sim-sr-status');
+  if (srStatus) {
+    const subjName = store.state.subjects[question.materia]?.nome || question.materia;
+    srStatus.textContent = `Questão ${currentQuestionIndex + 1} de ${session.questions.length}: ${subjName}`;
+  }
 
   // Subject badge
   const subjMeta = store.state.subjects[question.materia];
@@ -236,7 +248,21 @@ function showHint() {
   }
 
   document.getElementById('hint-text').textContent = hint;
-  document.getElementById('hint-warning').hidden = !hintsUsed.has(question.id);
+  const alreadyUsed = hintsUsed.has(question.id);
+  document.getElementById('hint-warning').hidden = !alreadyUsed;
+
+  // Costs come from the CURRENT scoring settings, never hardcoded text.
+  const cost = Math.abs(Number(store.state.scoreHint) || 0);
+  const costValue = document.getElementById('hint-cost-value');
+  if (costValue) costValue.textContent = `${cost} ${cost === 1 ? 'ponto' : 'pontos'}`;
+  const confirmBtn = document.getElementById('btn-hint-confirm');
+  if (confirmBtn) {
+    confirmBtn.disabled = alreadyUsed;
+    confirmBtn.textContent = alreadyUsed ? 'Dica já usada' : `Usar dica (${store.state.scoreHint} pts)`;
+  }
+  const hintBtn = document.getElementById('btn-hint');
+  if (hintBtn) hintBtn.setAttribute('aria-label', `Pedir dica (${store.state.scoreHint} pts)`);
+
   actions.openModal('hint');
 }
 
@@ -245,6 +271,10 @@ function useHint() {
   if (!session) return;
 
   const question = session.questions[currentQuestionIndex];
+  if (store.state.hintsUsed.has(question.id)) {
+    actions.closeModal();
+    return; // no double charge: state.useHint keeps a Set, but never re-offer it
+  }
   actions.useHint(question.id);
   actions.closeModal();
   
@@ -267,8 +297,8 @@ function skipQuestion() {
   
   actions.answerQuestion(question.id, null, time, false, true);
   utils.vibrate([50]);
-  utils.playSound('wrong');
-  
+  // No "wrong" sound on skip: it is neither a hit nor a miss.
+
   showFeedback(question, null, false, true);
 }
 

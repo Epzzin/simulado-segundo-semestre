@@ -1,11 +1,14 @@
 /* Charts - SVG/Canvas based, no external dependencies */
 
+import { utils } from './utils.js';
+
 export const charts = {
-  // Evolution line chart (Canvas)
+  // Evolution line chart (Canvas) — x is proportional to TIME, not index.
   drawEvolution(canvas, history) {
     const ctx = canvas.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (!rect.width) return; // screen hidden: caller redraws when visible
     canvas.width = rect.width * dpr;
     canvas.height = (rect.height || 160) * dpr;
     ctx.scale(dpr, dpr);
@@ -20,21 +23,30 @@ export const charts = {
       return;
     }
 
-    // Sort by date
-    const data = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
+    // Sort by date; ties keep real order (history is newest-first, so the
+    // older entry has the larger original index and must come first).
+    const data = history
+      .map((session, idx) => ({ session, idx }))
+      .filter(({ session }) => !Number.isNaN(new Date(session?.date).getTime()))
+      .sort((a, b) => (new Date(a.session.date) - new Date(b.session.date)) || (b.idx - a.idx))
+      .map(({ session }) => session);
     const scores = data.map(d => d.score || 0);
     const dates = data.map(d => new Date(d.date));
-    
+
     const minScore = Math.max(0, Math.min(...scores) - 1);
     const maxScore = Math.min(10, Math.max(...scores) + 1);
     const padding = 40;
     const chartW = w - padding * 2;
     const chartH = h - padding * 2;
 
+    const t0 = dates[0].getTime();
+    const tRange = dates[dates.length - 1].getTime() - t0;
     const xScale = chartW / Math.max(1, scores.length - 1);
     const yScale = chartH / (maxScore - minScore);
 
-    const getX = (i) => padding + i * xScale;
+    const getX = (i) => tRange > 0
+      ? padding + ((dates[i].getTime() - t0) / tRange) * chartW
+      : padding + i * xScale;
     const getY = (score) => h - padding - (score - minScore) * yScale;
 
     // Grid
@@ -108,155 +120,159 @@ export const charts = {
       ctx.fill();
     });
 
-    // Latest score label
+    // Latest score label (clamped inside the chart on the right edge)
     const lastScore = scores[scores.length - 1];
+    const lastX = getX(scores.length - 1);
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary')?.trim() || '#0066cc';
     ctx.font = 'bold 14px system-ui';
-    ctx.textAlign = 'left';
-    ctx.fillText(`${lastScore.toFixed(1)}`, getX(scores.length - 1) + 8, getY(lastScore) + 4);
+    if (lastX > w - padding - 28) {
+      ctx.textAlign = 'right';
+      ctx.fillText(`${lastScore.toFixed(1)}`, lastX - 8, getY(lastScore) + 4);
+    } else {
+      ctx.textAlign = 'left';
+      ctx.fillText(`${lastScore.toFixed(1)}`, lastX + 8, getY(lastScore) + 4);
+    }
   },
 
-  // Radar chart (SVG)
+  // Radar chart (SVG) — canonical subject order (all loaded subjects, 0 when
+  // never studied); extra subjects from history are appended.
   drawRadar(container, subjectStats, subjectsMeta) {
-    const subjects = Object.keys(subjectStats);
+    const meta = subjectsMeta || {};
+    const stats = subjectStats || {};
+    const subjects = [...Object.keys(meta), ...Object.keys(stats).filter(id => !(id in meta))];
     if (!subjects.length) {
       container.innerHTML = '<p class="empty-state">Nenhum dado por matéria</p>';
       return;
     }
 
+    const shortName = (name) => {
+      const flat = String(name || '').trim();
+      return flat.length > 14 ? `${flat.slice(0, 13).trimEnd()}…` : flat;
+    };
+
     const n = subjects.length;
-    const size = 280;
+    const size = 320;
     const center = size / 2;
-    const maxRadius = center - 30;
+    const maxRadius = center - 48;
     const levels = 5;
 
-    // Determine max value for scaling
-    const values = subjects.map(s => subjectStats[s].avgScore || 0);
-    const maxVal = Math.max(10, ...values);
+    const maxVal = 10;
 
     let svg = `<svg class="radar-svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Desempenho por matéria">`;
-    
+
     // Grid circles
     for (let i = 1; i <= levels; i++) {
       const r = (i / levels) * maxRadius;
       svg += `<circle cx="${center}" cy="${center}" r="${r}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
     }
-    
-    // Axes
+    svg += `<text x="${center + 4}" y="${center - maxRadius - 4}" font-size="9" fill="var(--fg-muted)">10</text>`;
+
+    const point = (val, i) => {
+      const r = (Math.min(maxVal, Math.max(0, val || 0)) / maxVal) * maxRadius;
+      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+      return { x: center + r * Math.cos(angle), y: center + r * Math.sin(angle), angle };
+    };
+
+    // Axes + labels
     subjects.forEach((subjId, i) => {
       const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
       const x = center + maxRadius * Math.cos(angle);
       const y = center + maxRadius * Math.sin(angle);
       svg += `<line x1="${center}" y1="${center}" x2="${x}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
-      
-      // Label
-      const labelR = maxRadius + 20;
+
+      const labelR = maxRadius + 16;
       const lx = center + labelR * Math.cos(angle);
       const ly = center + labelR * Math.sin(angle);
-      const subj = subjectsMeta[subjId];
-      const name = subj?.nome || subjId;
+      const subj = meta[subjId];
+      const name = shortName(subj?.nome || subjId);
       const icon = subj?.icone || '📚';
       svg += `<text x="${lx}" y="${ly}" text-anchor="${Math.cos(angle) > 0.1 ? 'start' : Math.cos(angle) < -0.1 ? 'end' : 'middle'}" dominant-baseline="${Math.sin(angle) > 0.1 ? 'hanging' : Math.sin(angle) < -0.1 ? 'auto' : 'middle'}" font-size="11" fill="var(--fg)" font-weight="500">${icon} ${name}</text>`;
     });
 
-    // Data polygon
+    // Data polygon (only meaningful with 3+ axes; 1-2 axes draw points only)
     const points = subjects.map((subjId, i) => {
-      const val = subjectStats[subjId].avgScore || 0;
-      const r = (val / maxVal) * maxRadius;
-      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
-      const x = center + r * Math.cos(angle);
-      const y = center + r * Math.sin(angle);
+      const { x, y } = point(stats[subjId]?.avgScore || 0, i);
       return `${x},${y}`;
     }).join(' ');
 
-    svg += `<polygon points="${points}" fill="var(--primary-light)" stroke="var(--primary)" stroke-width="2" opacity="0.7"/>`;
-    
-    // Points
+    if (n >= 3) {
+      svg += `<polygon points="${points}" fill="var(--primary-light)" stroke="var(--primary)" stroke-width="2" opacity="0.7"/>`;
+    }
+
     subjects.forEach((subjId, i) => {
-      const val = subjectStats[subjId].avgScore || 0;
-      const r = (val / maxVal) * maxRadius;
-      const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
-      const x = center + r * Math.cos(angle);
-      const y = center + r * Math.sin(angle);
+      const val = stats[subjId]?.avgScore || 0;
+      const { x, y } = point(val, i);
       svg += `<circle cx="${x}" cy="${y}" r="4" fill="var(--primary)" stroke="#fff" stroke-width="2"/>`;
-      // Value label
-      svg += `<text x="${x}" y="${y - 10}" text-anchor="middle" font-size="10" fill="var(--fg)" font-weight="600">${val.toFixed(1)}</text>`;
+      svg += `<text x="${x}" y="${y - 10}" text-anchor="middle" font-size="10" fill="var(--fg)" font-weight="600">${(val || 0).toFixed(1)}</text>`;
     });
 
     svg += '</svg>';
     container.innerHTML = svg;
   },
 
-  // Heatmap (GitHub-style)
+  // Heatmap (GitHub-style): CSS grid, 7 rows (Sun-Sat) x week columns,
+  // activity counted by LOCAL calendar day.
   drawHeatmap(container, history) {
-    const days = utils.getHeatmapDays();
     const activity = {};
-    
-    history.forEach(h => {
-      const day = h.date.split('T')[0];
-      activity[day] = (activity[day] || 0) + 1;
+    (history || []).forEach(h => {
+      const dayKey = utils.getLocalDayKey(h?.date);
+      if (dayKey) activity[dayKey] = (activity[dayKey] || 0) + 1;
     });
 
     const maxCount = Math.max(1, ...Object.values(activity));
-    
-    // Group by week
+
+    // Build full weeks (Sun-Sat) covering the last ~52 weeks, padded at both ends.
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(today);
+    start.setDate(today.getDate() - 364);
+    const padStart = start.getDay(); // backfill to previous Sunday
+    start.setDate(start.getDate() - padStart);
+    const end = new Date(today);
+    end.setDate(today.getDate() + (6 - today.getDay())); // forward to Saturday
+
     const weeks = [];
-    let currentWeek = [];
-    days.forEach((day, i) => {
-      const date = new Date(day + 'T00:00:00');
-      const dayOfWeek = date.getDay(); // 0 = Sunday
-      
-      if (dayOfWeek === 0 && currentWeek.length) {
-        weeks.push(currentWeek);
-        currentWeek = [];
+    for (let weekStart = new Date(start); weekStart <= end; weekStart.setDate(weekStart.getDate() + 7)) {
+      const week = [];
+      for (let dow = 0; dow < 7; dow++) {
+        const d = new Date(weekStart);
+        d.setDate(weekStart.getDate() + dow);
+        week.push(d);
       }
-      currentWeek.push(day);
-      if (i === days.length - 1) weeks.push(currentWeek);
-    });
+      weeks.push(week);
+    }
 
-    // Month labels
     const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-    const months = {};
-    days.forEach(day => {
-      const d = new Date(day + 'T00:00:00');
-      const key = `${d.getFullYear()}-${d.getMonth()}`;
-      if (!months[key]) months[key] = { name: monthNames[d.getMonth()], year: d.getFullYear(), index: weeks.findIndex(w => w.includes(day)) };
-    });
-
-    let html = '<div class="heatmap">';
-    
-    // Month headers
-    Object.values(months).forEach(m => {
-      if (m.index >= 0) {
-        html += `<div class="heatmap-year" style="grid-column: ${m.index + 1}">${m.name}${m.year !== new Date().getFullYear() ? ' ' + m.year : ''}</div>`;
+    const monthLabels = [];
+    let lastMonth = -1;
+    weeks.forEach((week, w) => {
+      const firstOfMonth = week.find(d => d.getDate() <= 7 && d.getMonth() !== lastMonth);
+      const candidate = week.find(d => d.getDate() === 1) || firstOfMonth;
+      if (candidate && candidate.getMonth() !== lastMonth) {
+        lastMonth = candidate.getMonth();
+        monthLabels.push({ col: w + 1, label: monthNames[candidate.getMonth()] });
       }
     });
 
-    // Days grid (7 rows = days of week, columns = weeks)
-    for (let dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
-      html += '<div class="heatmap-month">';
-      weeks.forEach((week, w) => {
-        const day = week[dayOfWeek];
-        if (!day) {
-          html += '<div class="heatmap-day empty"></div>';
-          return;
-        }
-        const count = activity[day] || 0;
-        let level = 0;
-        if (count > 0) {
-          if (count === 1) level = 1;
-          else if (count <= 3) level = 2;
-          else if (count <= 5) level = 3;
-          else level = 4;
-        }
-        const date = new Date(day + 'T00:00:00');
+    let html = `<div class="heatmap" style="--weeks:${weeks.length}">`;
+    html += '<div class="heatmap-months">';
+    monthLabels.forEach(({ col, label }) => {
+      html += `<span class="heatmap-month-label" style="grid-column:${col}">${label}</span>`;
+    });
+    html += '</div>';
+
+    html += '<div class="heatmap-grid">';
+    weeks.forEach(week => {
+      week.forEach(date => {
+        const key = utils.getLocalDayKey(date);
+        const count = activity[key] || 0;
+        const level = count ? Math.min(4, Math.max(1, Math.ceil((count / maxCount) * 4))) : 0;
         const formatted = date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
         html += `<div class="heatmap-day level-${level}" title="${formatted}: ${count} simulado${count !== 1 ? 's' : ''}" data-count="${count}"></div>`;
       });
-      html += '</div>';
-    }
+    });
+    html += '</div>';
 
-    // Legend
     html += '<div class="heatmap-legend">';
     html += '<span>Menos</span>';
     for (let i = 1; i <= 4; i++) {
@@ -269,6 +285,3 @@ export const charts = {
     container.innerHTML = html;
   }
 };
-
-// Import utils
-import { utils } from './utils.js';

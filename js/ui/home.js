@@ -57,6 +57,7 @@ function bindEvents() {
 
     // Reflect the saved preferences in the sheet.
     document.getElementById('opt-shuffle').checked = store.state.shuffleDefault === true;
+    document.getElementById('opt-shuffle-alternatives').checked = store.state.shuffleAlternatives === true;
     document.getElementById('opt-timer').checked = store.state.showTimer !== false;
     document.getElementById('opt-qty').value = 'all';
 
@@ -72,7 +73,7 @@ function bindEvents() {
   });
 }
 
-async function ensureSubjects() {
+export async function ensureSubjects() {
   if (Object.keys(store.state.subjects || {}).length) return;
 
   if (!loading) {
@@ -210,6 +211,7 @@ function renderHomeMeta() {
 function startSimulado() {
   const config = {
     shuffle: document.getElementById('opt-shuffle').checked,
+    shuffleAlternatives: document.getElementById('opt-shuffle-alternatives').checked,
     timer: document.getElementById('opt-timer').checked,
     qty: document.getElementById('opt-qty').value
   };

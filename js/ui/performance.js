@@ -1,10 +1,22 @@
 /* Performance Screen UI */
 
-import { store, selectors } from '../state.js';
+import { store } from '../state.js';
 import { utils } from '../utils.js';
 import { charts } from '../charts.js';
 
 let bound = false;
+
+const STREAK_GOAL = 7;
+
+function validHistory() {
+  return (store.state.history || []).filter(h =>
+    h && typeof h === 'object' && !Number.isNaN(new Date(h.date).getTime()));
+}
+
+function weeklyGoal() {
+  const n = Math.floor(Number(store.state.weeklyGoal));
+  return Number.isFinite(n) ? Math.min(14, Math.max(1, n)) : 3;
+}
 
 export function initPerformance() {
   renderPerformance();
@@ -15,17 +27,24 @@ export function initPerformance() {
     store.subscribe((prop) => {
       if (prop === 'history') renderPerformance();
     });
+    window.addEventListener('resize', () => {
+      if (store.state.currentScreen === 'performance') renderPerformance();
+    });
   }
 }
 
 function renderPerformance() {
-  const history = store.state.history;
-  
+  const history = validHistory();
+  const goal = weeklyGoal();
+
   if (!history.length) {
     document.getElementById('perf-avg').textContent = '—';
     document.getElementById('streak-days').textContent = '0';
     document.getElementById('weekly-done').textContent = '0';
+    document.getElementById('weekly-goal').textContent = goal;
+    document.getElementById('streak-progress').max = STREAK_GOAL;
     document.getElementById('streak-progress').value = 0;
+    document.getElementById('weekly-progress').max = goal;
     document.getElementById('weekly-progress').value = 0;
     document.getElementById('weak-list').innerHTML = '<li class="empty-state">Faça simulados para ver pontos fracos</li>';
     charts.drawEvolution(document.getElementById('chart-evolution'), []);
@@ -34,9 +53,10 @@ function renderPerformance() {
     return;
   }
 
-  // Overall average
-  const avg = history.reduce((sum, h) => sum + (h.score || 0), 0) / history.length;
-  document.getElementById('perf-avg').textContent = avg.toFixed(1);
+  // Overall average over entries that actually carry a numeric score
+  const scored = history.filter(h => typeof h.score === 'number');
+  const avg = scored.length ? scored.reduce((sum, h) => sum + h.score, 0) / scored.length : 0;
+  document.getElementById('perf-avg').textContent = scored.length ? avg.toFixed(1) : '—';
 
   // Evolution chart
   charts.drawEvolution(document.getElementById('chart-evolution'), history);
@@ -54,16 +74,15 @@ function renderPerformance() {
   // Goals
   const streak = utils.getStreak(history);
   const weekly = utils.getWeeklyCount(history);
-  const weeklyGoal = 3; // Could be from settings
-  
+
   document.getElementById('streak-days').textContent = streak;
-  document.getElementById('streak-progress').max = 7;
-  document.getElementById('streak-progress').value = Math.min(streak, 7);
-  
+  document.getElementById('streak-progress').max = STREAK_GOAL;
+  document.getElementById('streak-progress').value = Math.min(streak, STREAK_GOAL);
+
   document.getElementById('weekly-done').textContent = weekly;
-  document.getElementById('weekly-goal').textContent = weeklyGoal;
-  document.getElementById('weekly-progress').max = weeklyGoal;
-  document.getElementById('weekly-progress').value = Math.min(weekly, weeklyGoal);
+  document.getElementById('weekly-goal').textContent = goal;
+  document.getElementById('weekly-progress').max = goal;
+  document.getElementById('weekly-progress').value = Math.min(weekly, goal);
 }
 
 function renderWeakAreas(history) {

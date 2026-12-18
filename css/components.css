@@ -1089,19 +1089,34 @@ input[type="range"] {
 .stat-desc { font-size: var(--text-xs); color: var(--fg-muted); }
 #chart-evolution { width: 100%; height: 150px; margin-top: var(--space-3); }
 #radar-container { margin-top: var(--space-2); }
-.radar-chart { width: 100%; max-width: 300px; margin: 0 auto; }
 .radar-svg { width: 100%; height: auto; }
 
 #heatmap { margin-top: var(--space-2); overflow-x: auto; }
-.heatmap { display: flex; flex-wrap: wrap; gap: 10px; }
-.heatmap-year { font-size: var(--text-xs); color: var(--fg-muted); font-weight: var(--font-weight-medium); margin-bottom: 4px; }
-.heatmap-months { display: flex; gap: 10px; flex-wrap: wrap; }
-.heatmap-month { display: grid; grid-template-columns: repeat(7, 10px); gap: 2px; }
+.heatmap { display: flex; flex-direction: column; gap: 4px; width: max-content; }
+.heatmap-months {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks, 53), 10px);
+  gap: 2px;
+  height: 12px;
+}
+.heatmap-month-label {
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 10px);
+  grid-auto-flow: column;
+  gap: 2px;
+  width: max-content;
+}
 .heatmap-day { width: 10px; height: 10px; border-radius: 3px; background: var(--bg-sunken); }
-.heatmap-day.level-1 { background: var(--success-border); }
-.heatmap-day.level-2 { background: var(--success); }
-.heatmap-day.level-3 { background: var(--primary); }
-.heatmap-day.level-4 { background: var(--error); }
+.heatmap-day.level-1 { background: color-mix(in srgb, var(--primary) 30%, transparent); }
+.heatmap-day.level-2 { background: color-mix(in srgb, var(--primary) 55%, transparent); }
+.heatmap-day.level-3 { background: color-mix(in srgb, var(--primary) 78%, transparent); }
+.heatmap-day.level-4 { background: var(--primary); }
 .heatmap-legend { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--fg-muted); margin-top: var(--space-3); }
 .heatmap-legend span { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 

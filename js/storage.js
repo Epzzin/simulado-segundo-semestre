@@ -62,17 +62,6 @@ async function idbDelete(storeName, key) {
   });
 }
 
-async function idbGetAll(storeName) {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readonly');
-    const store = tx.objectStore(storeName);
-    const req = store.getAll();
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
 async function idbClear(storeName) {
   const db = await openDB();
   return new Promise((resolve, reject) => {
@@ -111,20 +100,28 @@ export const storage = {
   async getHistory() {
     try {
       const data = localStorage.getItem(HISTORY_KEY);
-      return data ? JSON.parse(data) : [];
-    } catch { return []; }
+      if (data) {
+        const parsed = JSON.parse(data);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    try {
+      const backup = await idbGet('sessions', 'history_backup');
+      if (Array.isArray(backup?.value)) return backup.value;
+    } catch {}
+    return [];
   },
 
   async saveHistory(history) {
     try {
       localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
       // Backup to IDB
-      await idbSet('sessions', { key: 'history_backup', value: history, updatedAt: Date.now() });
+      await idbSet('sessions', { id: 'history_backup', value: history, updatedAt: Date.now() });
     } catch (e) {
       console.error('Save history failed:', e);
       // Try IDB only if localStorage fails (quota)
       try {
-        await idbSet('sessions', { key: 'history_backup', value: history, updatedAt: Date.now() });
+        await idbSet('sessions', { id: 'history_backup', value: history, updatedAt: Date.now() });
       } catch {}
     }
   },
@@ -163,27 +160,43 @@ export const storage = {
   async importAll(json) {
     try {
       const data = JSON.parse(json);
-      if (data.history) await this.saveHistory(data.history);
-      if (data.settings) await this.saveSettings(data.settings);
-      if (data.subjects) await this.saveSubjects(data.subjects);
-      return true;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+
+      let applied = false;
+
+      if (data.history !== undefined) {
+        if (!Array.isArray(data.history)) return false;
+        const valid = data.history.filter(h =>
+          h && typeof h === 'object' &&
+          typeof h.id === 'string' && h.id &&
+          typeof h.date === 'string' && !Number.isNaN(new Date(h.date).getTime()) &&
+          Array.isArray(h.subjects) &&
+          typeof h.score === 'number'
+        );
+        if (data.history.length && !valid.length) return false;
+        await this.saveHistory(valid);
+        applied = true;
+      }
+
+      if (data.settings !== undefined) {
+        if (!data.settings || typeof data.settings !== 'object' || Array.isArray(data.settings)) return false;
+        await this.saveSettings(data.settings);
+        applied = true;
+      }
+
+      if (data.subjects !== undefined) {
+        const subjects = data.subjects;
+        const usable = subjects && typeof subjects === 'object' &&
+          Object.values(subjects).every(s => s && Array.isArray(s.questions));
+        if (!usable) return false;
+        await this.saveSubjects(subjects);
+        applied = true;
+      }
+
+      return applied;
     } catch {
       return false;
     }
-  },
-
-  // Stats Cache
-  async getStatsCache(key) {
-    const cached = await idbGet('statsCache', key);
-    return cached?.value;
-  },
-
-  async setStatsCache(key, value) {
-    await idbSet('statsCache', { key, value, updatedAt: Date.now() });
-  },
-
-  async clearStatsCache() {
-    await idbClear('statsCache');
   },
 
   // Install prompt dismissed

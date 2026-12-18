@@ -41,6 +41,8 @@ export const initialState = {
 
   // Simulator settings
   shuffleDefault: false,
+  shuffleAlternatives: false,
+  weeklyGoal: 3,
   showTimer: true,
   soundEnabled: true,
   vibrateEnabled: true,
@@ -66,10 +68,8 @@ export const initialState = {
 
   // UI
   currentScreen: 'home',
-  drawerOpen: false,
   modalOpen: null,
   toastQueue: [],
-  installPrompt: null,
   installDismissed: false,
 
   // History & Performance
@@ -90,25 +90,13 @@ export function setNavigateHandler(fn) {
 // Derived state helpers
 export const selectors = {
   getSelectedSubjects: (state) => state.selectedSubjects,
-  getSubjects: (state) => state.subjects,
-  getCurrentQuestion: (state) => {
-    if (!state.session?.questions?.length) return null;
-    return state.session.questions[state.currentQuestionIndex];
-  },
-  getProgress: (state) => {
-    if (!state.session?.questions?.length) return 0;
-    return ((state.currentQuestionIndex + 1) / state.session.questions.length) * 100;
-  },
   getSessionScore: (state) => {
     if (!state.session || !state.answers.length) return null;
     return calculateScore(state);
   },
-  isAnswered: (state, qId) => state.answers.some(a => a.questionId === qId),
-  getAnswer: (state, qId) => state.answers.find(a => a.questionId === qId),
-  getHistory: (state) => state.history,
   getFilteredHistory: (state, filters) => {
     let result = [...state.history].sort((a, b) => new Date(b.date) - new Date(a.date));
-    if (filters.subject) result = result.filter(s => s.subjects.includes(filters.subject));
+    if (filters.subject) result = result.filter(s => Array.isArray(s.subjects) && s.subjects.includes(filters.subject));
     if (filters.period) {
       const now = new Date();
       const cutoff = new Date();
@@ -202,6 +190,11 @@ export const actions = {
   setHighContrast: (v) => store.set({ highContrast: v }),
 
   setShuffleDefault: (v) => store.set({ shuffleDefault: v }),
+  setShuffleAlternatives: (v) => store.set({ shuffleAlternatives: v === true }),
+  setWeeklyGoal: (v) => {
+    const n = Math.floor(Number(v));
+    store.set({ weeklyGoal: Number.isFinite(n) ? Math.min(14, Math.max(1, n)) : 3 });
+  },
   setShowTimer: (v) => store.set({ showTimer: v }),
   setSoundEnabled: (v) => store.set({ soundEnabled: v }),
   setVibrateEnabled: (v) => store.set({ vibrateEnabled: v }),
@@ -234,8 +227,6 @@ export const actions = {
     if (navigateHandler) navigateHandler(screen);
     else store.set({ currentScreen: screen });
   },
-  toggleDrawer: () => store.set({ drawerOpen: !store.state.drawerOpen }),
-  closeDrawer: () => store.set({ drawerOpen: false }),
   openModal: (name) => {
     const dialog = document.getElementById(`modal-${name}`);
     if (dialog && !dialog.open) dialog.showModal();
@@ -253,18 +244,25 @@ export const actions = {
   },
   dismissToast: (id) => store.set({ toastQueue: store.state.toastQueue.filter(t => t.id !== id) }),
 
-  setInstallPrompt: (e) => store.set({ installPrompt: e }),
   dismissInstall: () => store.set({ installDismissed: true }),
 
   startSession: (config) => {
-    const { shuffle = false, timer = true, qty = 'all' } = config || {};
+    const { shuffle = false, shuffleAlternatives = false, timer = true, qty = 'all' } = config || {};
     const selectedIds = store.state.selectedSubjects;
     let questions = [];
 
     selectedIds.forEach(id => {
       const subj = store.state.subjects[id];
       if (!subj?.questions?.length) return;
-      questions.push(...subj.questions.map(q => ({ ...q, materia: id })));
+      // Clone alternatives/explanation: the shuffle below must never mutate the bank.
+      questions.push(...subj.questions.map(q => ({
+        ...q,
+        materia: id,
+        alternativas: (q.alternativas || []).map(a => ({ ...a })),
+        explicacao: q.explicacao
+          ? { ...q.explicacao, por_que_erradas: q.explicacao.por_que_erradas ? { ...q.explicacao.por_que_erradas } : q.explicacao.por_que_erradas }
+          : q.explicacao
+      })));
     });
 
     if (!questions.length) {
@@ -272,12 +270,17 @@ export const actions = {
       return false;
     }
 
+    if (shuffleAlternatives) {
+      questions = questions.map(shuffleQuestionAlternatives);
+    }
+
     if (shuffle) questions = shuffleArray(questions);
 
     if (qty !== 'all') {
       if (qty === 'random') {
         const total = Math.min(questions.length, Math.floor(Math.random() * 11) + 10);
-        questions = questions.slice(0, total);
+        // Shuffle a copy first: without it the "random" set was just a prefix.
+        questions = shuffleArray(questions).slice(0, total);
       } else {
         const perSubject = parseInt(qty) || 5;
         const bySubject = {};
@@ -302,6 +305,7 @@ export const actions = {
       date: new Date().toISOString(),
       subjects: sessionSubjects,
       shuffle,
+      shuffleAlternatives,
       qty,
       timer,
       questions,
@@ -361,13 +365,6 @@ export const actions = {
         currentQuestionIndex: currentQuestionIndex + 1,
         questionStartTime: Date.now()
       });
-    }
-  },
-
-  prevQuestion: () => {
-    const { currentQuestionIndex } = store.state;
-    if (currentQuestionIndex > 0) {
-      store.set({ currentQuestionIndex: currentQuestionIndex - 1 });
     }
   },
 
@@ -438,24 +435,6 @@ export const actions = {
     actions.showToast('Histórico limpo', 'info');
   },
 
-  exportHistory: () => {
-    return JSON.stringify(store.state.history, null, 2);
-  },
-
-  importHistory: (json) => {
-    try {
-      const data = JSON.parse(json);
-      if (Array.isArray(data)) {
-        store.set({ history: data, statsCache: null });
-        actions.showToast(`${data.length} registros importados`, 'success');
-      } else {
-        actions.showToast('Formato inválido', 'error');
-      }
-    } catch {
-      actions.showToast('Erro ao importar', 'error');
-    }
-  },
-
   retryErrors: () => {
     const { session, answers } = store.state;
     if (!session) return;
@@ -497,4 +476,42 @@ function shuffleArray(arr) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+const ALT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+// Shuffle ONE question's alternatives and relabel A..E in the new order.
+// The correct letter and every per-alternative explanation follow their text.
+function shuffleQuestionAlternatives(question) {
+  const shuffled = shuffleArray(question.alternativas || []);
+  const relabel = {};
+  const alternativas = shuffled.map((alt, i) => {
+    const newLetter = ALT_LETTERS[i];
+    relabel[alt.letra] = newLetter;
+    return { ...alt, letra: newLetter };
+  });
+
+  let explicacao = question.explicacao;
+  if (explicacao) {
+    let porQueErradas = explicacao.por_que_erradas;
+    if (porQueErradas) {
+      const remapped = {};
+      Object.entries(porQueErradas).forEach(([oldLetter, text]) => {
+        if (relabel[oldLetter]) remapped[relabel[oldLetter]] = text;
+      });
+      porQueErradas = remapped;
+    }
+    explicacao = {
+      ...explicacao,
+      correta: relabel[explicacao.correta] || explicacao.correta,
+      por_que_erradas: porQueErradas
+    };
+  }
+
+  return {
+    ...question,
+    alternativas,
+    correta: relabel[question.correta] || question.correta,
+    explicacao
+  };
 }

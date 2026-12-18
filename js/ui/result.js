@@ -3,7 +3,6 @@
 import { store, actions, selectors } from '../state.js';
 import { scoring } from '../scoring.js';
 import { utils } from '../utils.js';
-import { charts } from '../charts.js';
 
 let bound = false;
 
@@ -117,8 +116,10 @@ function syncSavedState() {
   const btn = document.getElementById('btn-save-history');
   if (pill) pill.hidden = !saved;
   if (btn) {
-    btn.disabled = saved;
-    btn.textContent = saved ? 'Salvo no histórico' : 'Salvar no histórico';
+    // Autosave already stored the session, so the button never stays dead:
+    // unsaved -> save now; saved -> jump to the history.
+    btn.disabled = false;
+    btn.textContent = saved ? 'Ver histórico' : 'Salvar no histórico';
   }
 }
 
@@ -126,10 +127,24 @@ function setupEventListeners() {
   document.getElementById('btn-review').addEventListener('click', () => showReview());
   document.getElementById('btn-retry-errors').addEventListener('click', () => actions.retryErrors());
   document.getElementById('btn-save-history').addEventListener('click', () => {
+    if (store.state.session?.saved) {
+      actions.navigate('history');
+      return;
+    }
     actions.saveSession({ redirect: false });
     syncSavedState();
   });
+  document.getElementById('btn-share')?.addEventListener('click', shareResult);
   document.getElementById('btn-new-sim').addEventListener('click', () => actions.navigate('home'));
+}
+
+async function shareResult() {
+  const scoreData = selectors.getSessionScore(store.state);
+  if (!scoreData) return;
+  const outcome = await utils.shareResult(scoreData, store.state.session);
+  if (outcome === true) actions.showToast('Resultado compartilhado', 'success');
+  else if (outcome === 'copied') actions.showToast('Resultado copiado', 'success');
+  else actions.showToast('Não foi possível compartilhar', 'warning');
 }
 
 export function showReview(sessionData, answersData) {

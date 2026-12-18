@@ -3,37 +3,6 @@
 import { store } from './state.js';
 
 export const utils = {
-  // Generate unique ID
-  uid() {
-    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-  },
-
-  // Debounce
-  debounce(fn, ms) {
-    let timer;
-    return (...args) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => fn(...args), ms);
-    };
-  },
-
-  // Throttle
-  throttle(fn, ms) {
-    let last = 0;
-    return (...args) => {
-      const now = Date.now();
-      if (now - last >= ms) {
-        last = now;
-        fn(...args);
-      }
-    };
-  },
-
-  // Deep clone
-  clone(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  },
-
   // Format date for display
   formatDate(isoString, options = {}) {
     const date = new Date(isoString);
@@ -82,9 +51,19 @@ export const utils = {
     return `${m}:${s.toString().padStart(2, '0')}`;
   },
 
-  // Get day key for heatmap (YYYY-MM-DD)
+  // Local calendar day key (YYYY-MM-DD) — nunca UTC: sessão à noite em
+  // UTC-3 não pode cair no dia seguinte no streak/heatmap.
+  getLocalDayKey(input = new Date()) {
+    const d = input instanceof Date ? input : new Date(input);
+    if (Number.isNaN(d.getTime())) return null;
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  },
+
+  // Get day key for heatmap (YYYY-MM-DD, local)
   getDayKey(date = new Date()) {
-    return date.toISOString().split('T')[0];
+    return utils.getLocalDayKey(date);
   },
 
   // Get week start (Monday)
@@ -111,48 +90,80 @@ export const utils = {
     return days;
   },
 
-  // Group history by subject for stats
+  // Group history by subject for stats. Per-subject performance comes from
+  // scoreDetails.bySubject (correct/total of THAT subject); the whole-session
+  // score is only a fallback for legacy entries without the breakdown.
   groupBySubject(history) {
     const result = {};
-    history.forEach(session => {
-      session.subjects.forEach(subj => {
-        if (!result[subj]) result[subj] = { sessions: 0, totalScore: 0, totalQuestions: 0, correct: 0 };
-        result[subj].sessions++;
-        result[subj].totalScore += session.score || 0;
-        if (session.scoreDetails) {
-          result[subj].totalQuestions += session.scoreDetails.correct + session.scoreDetails.wrong + session.scoreDetails.skipped;
-          result[subj].correct += session.scoreDetails.correct;
+    (history || []).forEach(session => {
+      if (!session || typeof session !== 'object') return;
+      const bySubject = session.scoreDetails?.bySubject;
+      const ids = Array.isArray(session.subjects) && session.subjects.length
+        ? session.subjects
+        : (bySubject && typeof bySubject === 'object' ? Object.keys(bySubject) : []);
+
+      ids.forEach(subj => {
+        if (!result[subj]) {
+          result[subj] = { sessions: 0, totalScore: 0, totalQuestions: 0, correct: 0, subjectScoreSum: 0, subjectScoreCount: 0 };
+        }
+        const r = result[subj];
+        r.sessions++;
+        r.totalScore += typeof session.score === 'number' ? session.score : 0;
+
+        const bs = bySubject?.[subj];
+        if (bs && bs.total > 0) {
+          r.totalQuestions += bs.total;
+          r.correct += bs.correct || 0;
+          r.subjectScoreSum += ((bs.correct || 0) / bs.total) * 10;
+          r.subjectScoreCount++;
+        } else if (session.scoreDetails) {
+          const sd = session.scoreDetails;
+          r.totalQuestions += (sd.correct || 0) + (sd.wrong || 0) + (sd.skipped || 0);
+          r.correct += sd.correct || 0;
         }
       });
     });
-    // Calculate averages
+
     Object.keys(result).forEach(subj => {
       const r = result[subj];
-      r.avgScore = r.sessions ? Math.round((r.totalScore / r.sessions) * 10) / 10 : 0;
+      r.avgScore = r.subjectScoreCount
+        ? Math.round((r.subjectScoreSum / r.subjectScoreCount) * 10) / 10
+        : (r.sessions ? Math.round((r.totalScore / r.sessions) * 10) / 10 : 0);
       r.accuracy = r.totalQuestions ? Math.round((r.correct / r.totalQuestions) * 100) : 0;
     });
     return result;
   },
 
-  // Get streak (consecutive days with activity)
+  // Get streak (consecutive days with activity). The streak stays alive
+  // through today even if today's session has not happened yet.
   getStreak(history) {
-    if (!history.length) return 0;
-    const days = new Set(history.map(h => h.date.split('T')[0]));
+    if (!history?.length) return 0;
+    const days = new Set(
+      history.map(h => utils.getLocalDayKey(h?.date)).filter(Boolean)
+    );
+    if (!days.size) return 0;
+
+    const cursor = new Date();
+    cursor.setHours(0, 0, 0, 0);
+    if (!days.has(utils.getLocalDayKey(cursor))) {
+      cursor.setDate(cursor.getDate() - 1); // not studied today yet — streak counts until yesterday
+    }
+
     let streak = 0;
-    const today = utils.getDayKey();
-    let checkDate = new Date(today);
-    
-    while (days.has(utils.getDayKey(checkDate))) {
+    while (days.has(utils.getLocalDayKey(cursor))) {
       streak++;
-      checkDate.setDate(checkDate.getDate() - 1);
+      cursor.setDate(cursor.getDate() - 1);
     }
     return streak;
   },
 
-  // Get weekly count
+  // Get weekly count (local Monday start)
   getWeeklyCount(history) {
     const weekStart = utils.getWeekStart();
-    return history.filter(h => new Date(h.date) >= weekStart).length;
+    return (history || []).filter(h => {
+      const t = new Date(h?.date).getTime();
+      return !Number.isNaN(t) && t >= weekStart.getTime();
+    }).length;
   },
 
   // Vibrate (if supported and enabled)
@@ -229,97 +240,10 @@ export const utils = {
     return false;
   },
 
-  // Generate result image (canvas)
-  async generateResultImage(scoreData, session, subjects) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 800;
-    canvas.height = 1000;
-    const ctx = canvas.getContext('2d');
-    
-    // Background
-    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    gradient.addColorStop(0, '#0066cc');
-    gradient.addColorStop(1, '#004499');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    // Title
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 48px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText('Simulado 2º Semestre', canvas.width / 2, 80);
-    
-    // Score circle
-    const cx = canvas.width / 2;
-    const cy = 250;
-    const radius = 120;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, -Math.PI / 2, (scoreData.score / 10) * 2 * Math.PI - Math.PI / 2);
-    ctx.lineWidth = 20;
-    ctx.strokeStyle = scoreData.score >= 7 ? '#22c55e' : scoreData.score >= 5 ? '#60a5fa' : scoreData.score >= 3 ? '#fbbf24' : '#ef4444';
-    ctx.stroke();
-    
-    ctx.font = 'bold 72px system-ui';
-    ctx.fillText(scoreData.score.toFixed(1), cx, cy + 24);
-    ctx.font = '24px system-ui';
-    ctx.fillText('/ 10', cx, cy + 60);
-    
-    // Stats
-    ctx.font = '20px system-ui';
-    ctx.textAlign = 'left';
-    const statsX = 100;
-    let statsY = 420;
-    const stats = [
-      `Acertos: ${scoreData.correct}`,
-      `Erros: ${scoreData.wrong}`,
-      `Pulados: ${scoreData.skipped}`,
-      `Dicas usadas: ${scoreData.hintsUsed}`,
-      `Tempo total: ${utils.formatLongTime(scoreData.totalTime)}`,
-      `Tempo médio: ${utils.formatTime(scoreData.avgTime)}s`
-    ];
-    
-    stats.forEach(s => {
-      ctx.fillText(s, statsX, statsY);
-      statsY += 40;
-    });
-    
-    // Subject breakdown
-    statsY += 20;
-    ctx.font = 'bold 24px system-ui';
-    ctx.fillText('Por matéria:', statsX, statsY);
-    statsY += 35;
-    
-    ctx.font = '18px system-ui';
-    if (scoreData.bySubject) {
-      Object.entries(scoreData.bySubject).forEach(([subjId, data]) => {
-        const subj = subjects[subjId];
-        const name = subj?.nome || subjId;
-        const pct = data.total ? Math.round((data.correct / data.total) * 100) : 0;
-        ctx.fillText(`${subj.icone || '📚'} ${name}: ${data.correct}/${data.total} (${pct}%)`, statsX + 20, statsY);
-        statsY += 30;
-      });
-    }
-    
-    // Footer
-    ctx.font = '14px system-ui';
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.textAlign = 'center';
-    ctx.fillText(`Gerado em ${utils.formatDate(new Date().toISOString())}`, canvas.width / 2, canvas.height - 40);
-    
-    return canvas.toDataURL('image/png');
-  },
-
   // Escape HTML
   escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
-  },
-
-  // Parse HTML safely (for explanations)
-  parseHtml(html) {
-    const template = document.createElement('template');
-    template.innerHTML = html.trim();
-    return template.content;
   }
 };

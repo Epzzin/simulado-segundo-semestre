@@ -2,7 +2,7 @@
 
 import { store, actions, setNavigateHandler } from './state.js';
 import { storage } from './storage.js';
-import { initHome } from './ui/home.js';
+import { initHome, ensureSubjects } from './ui/home.js';
 import { initSimulator, cleanupSimulator } from './ui/simulator.js';
 import { initResult } from './ui/result.js';
 import { initHistory } from './ui/history.js';
@@ -23,7 +23,7 @@ const SCREEN_META = {
 
 const SETTING_KEYS = [
   'theme', 'fontFamily', 'fontSize', 'reduceMotion', 'focusVisible',
-  'screenReader', 'highContrast', 'shuffleDefault', 'showTimer',
+  'screenReader', 'highContrast', 'shuffleDefault', 'shuffleAlternatives', 'weeklyGoal', 'showTimer',
   'soundEnabled', 'vibrateEnabled', 'scoreCorrect', 'scoreWrong',
   'scoreSkip', 'scoreHint'
 ];
@@ -56,21 +56,28 @@ async function initApp() {
 
 async function applySavedSettings() {
   const settings = await storage.getSettings();
-  if (settings) {
+  if (settings && typeof settings === 'object') {
+    // Only known keys with sane values reach the store (imports are untrusted).
+    const THEMES = ['system', 'light', 'dark', 'high-contrast'];
+    const FONTS = ['system', 'sans', 'serif', 'mono'];
     Object.entries(settings).forEach(([key, value]) => {
+      if (!SETTING_KEYS.includes(key)) return;
+      if (key === 'theme' && !THEMES.includes(value)) return;
+      if (key === 'fontFamily' && !FONTS.includes(value)) return;
+      if (key === 'fontSize' && !(Number(value) >= 14 && Number(value) <= 22)) return;
       const actionName = `set${key.charAt(0).toUpperCase() + key.slice(1)}`;
       if (typeof actions[actionName] === 'function') actions[actionName](value);
     });
 
-    document.documentElement.dataset.theme = settings.theme || 'system';
-    if (settings.fontFamily) {
+    document.documentElement.dataset.theme = THEMES.includes(settings.theme) ? settings.theme : 'system';
+    if (FONTS.includes(settings.fontFamily)) {
       document.documentElement.classList.remove('font-system', 'font-sans', 'font-serif', 'font-mono');
       document.documentElement.classList.add(`font-${settings.fontFamily}`);
     }
     if (settings.fontSize) document.documentElement.dataset.fontSize = settings.fontSize;
     if (settings.reduceMotion) document.documentElement.dataset.reduceMotion = 'true';
     if (settings.highContrast) document.documentElement.dataset.theme = 'high-contrast';
-    if (settings.focusVisible === false) document.documentElement.dataset.focusVisible = 'false';
+    document.documentElement.dataset.focusVisible = settings.focusVisible === false ? 'false' : 'true';
     document.documentElement.dataset.screenReader = settings.screenReader === false ? 'false' : 'true';
   }
 
@@ -123,8 +130,8 @@ function renderScreen(screen) {
     case 'home':        initHome(); break;
     case 'simulator':   initSimulator(); break;
     case 'result':      initResult(); break;
-    case 'history':     initHistory(); break;
-    case 'performance': initPerformance(); break;
+    case 'history':     ensureSubjects().then(() => initHistory()); break;
+    case 'performance': ensureSubjects().then(() => initPerformance()); break;
     case 'settings':    initSettings(); break;
   }
 
@@ -161,8 +168,9 @@ function setupUI() {
   document.getElementById('btn-exit-cancel').addEventListener('click', () => actions.closeModal());
   document.getElementById('btn-exit-confirm').addEventListener('click', () => {
     actions.closeModal();
+    store.set({ session: null, answers: [], currentQuestionIndex: 0 });
     go('home');
-    actions.showToast('Simulado em espera. Toque em começar para reiniciar.', 'info');
+    actions.showToast('Simulado encerrado. Toque em começar para um novo.', 'info');
   });
   document.querySelector('#modal-exit .modal-close').addEventListener('click', () => actions.closeModal());
   document.getElementById('modal-exit').addEventListener('click', (e) => {
@@ -219,6 +227,7 @@ function toggleTheme() {
   const order = ['system', 'light', 'dark'];
   const next = order[(order.indexOf(store.state.theme) + 1) % order.length];
   actions.setTheme(next);
+  actions.setHighContrast(false); // cycling themes always leaves high-contrast
   document.documentElement.dataset.theme = next;
   syncThemeIcon();
   actions.showToast(

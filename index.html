@@ -13,7 +13,8 @@
       document.documentElement.dataset.theme = s.highContrast ? 'high-contrast' : (s.theme || 'system');
       if (s.fontSize) document.documentElement.dataset.fontSize = s.fontSize;
       if (s.reduceMotion) document.documentElement.dataset.reduceMotion = 'true';
-      if (s.screenReader === false) document.documentElement.dataset.screenReader = 'false';
+      document.documentElement.dataset.focusVisible = s.focusVisible === false ? 'false' : 'true';
+      document.documentElement.dataset.screenReader = s.screenReader === false ? 'false' : 'true';
     } catch (e) {}
   </script>
   <link rel="manifest" href="manifest.json">
@@ -119,7 +120,8 @@
             <span id="timer-display">00:00</span>
           </span>
         </div>
-        <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso">
+        <div class="progress-bar" id="sim-progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso">
+          <span class="visually-hidden" id="sim-sr-status" role="status"></span>
           <div class="progress-fill" id="progress-fill"></div>
         </div>
       </div>
@@ -186,6 +188,7 @@
         <button type="button" class="btn btn-secondary" id="btn-review">Ver gabarito</button>
         <button type="button" class="btn btn-secondary" id="btn-retry-errors">Refazer erros</button>
         <button type="button" class="btn btn-secondary" id="btn-save-history">Salvar no histórico</button>
+        <button type="button" class="btn btn-secondary" id="btn-share">Compartilhar</button>
         <button type="button" class="btn btn-primary" id="btn-new-sim">Novo simulado</button>
       </div>
     </section>
@@ -206,9 +209,9 @@
         </select>
         <select id="filter-period" class="select" aria-label="Filtrar por período">
           <option value="">Todo período</option>
-          <option value="week">Esta semana</option>
-          <option value="month">Este mês</option>
-          <option value="year">Este ano</option>
+          <option value="week">Últimos 7 dias</option>
+          <option value="month">Último mês</option>
+          <option value="year">Último ano</option>
         </select>
       </div>
 
@@ -305,6 +308,14 @@
             <span class="switch"><input type="checkbox" id="setting-shuffle-default"><span class="switch-track"></span></span>
           </label>
           <label class="option-row">
+            <span class="option-text"><strong>Embaralhar alternativas</strong><small>Ordem das respostas A–E a cada simulado</small></span>
+            <span class="switch"><input type="checkbox" id="setting-shuffle-alternatives"><span class="switch-track"></span></span>
+          </label>
+          <div class="field">
+            <label class="label" for="setting-weekly-goal">Meta semanal de simulados</label>
+            <input type="number" id="setting-weekly-goal" class="select" min="1" max="14" step="1" value="3" inputmode="numeric">
+          </div>
+          <label class="option-row">
             <span class="option-text"><strong>Mostrar cronômetro</strong><small>Contador durante o simulado</small></span>
             <span class="switch"><input type="checkbox" id="setting-show-timer" checked><span class="switch-track"></span></span>
           </label>
@@ -326,7 +337,7 @@
             <label>Pulo <input type="number" id="score-skip" value="0" min="-100" max="100" inputmode="numeric"></label>
             <label>Dica <input type="number" id="score-hint" value="-10" min="-100" max="0" inputmode="numeric"></label>
           </div>
-          <p class="settings-note">A nota é <strong>acertos ÷ total</strong> (0 a 10). O tempo não altera a nota — aparece no resultado como tempo médio por questão.</p>
+          <p class="settings-note">A nota é <strong>pontos obtidos ÷ pontos máximos</strong> (0 a 10). Erros, pulos e dicas somam ou descontam pontos; o tempo não altera a nota — aparece no resultado como tempo médio por questão.</p>
         </section>
 
         <section class="settings-section">
@@ -342,7 +353,7 @@
         <section class="settings-section">
           <h3>Acessibilidade</h3>
           <label class="option-row">
-            <span class="option-text"><strong>Alto contraste</strong><small>Fundo preto e texto amarelo</small></span>
+            <span class="option-text"><strong>Alto contraste</strong><small>Fundo preto e botões amarelos</small></span>
             <span class="switch"><input type="checkbox" id="setting-high-contrast"><span class="switch-track"></span></span>
           </label>
           <label class="option-row">
@@ -376,6 +387,10 @@
         <label class="option-row">
           <span class="option-text"><strong>Embaralhar questões</strong><small>Ordem aleatória neste simulado</small></span>
           <span class="switch"><input type="checkbox" id="opt-shuffle"><span class="switch-track"></span></span>
+        </label>
+        <label class="option-row">
+          <span class="option-text"><strong>Embaralhar alternativas</strong><small>Ordem das respostas A–E neste simulado</small></span>
+          <span class="switch"><input type="checkbox" id="opt-shuffle-alternatives"><span class="switch-track"></span></span>
         </label>
         <label class="option-row">
           <span class="option-text"><strong>Mostrar cronômetro</strong><small>Tempo total no topo</small></span>
@@ -414,7 +429,7 @@
       <div class="modal-body">
         <p class="hint-cost">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>
-          Custa <strong>10 pontos</strong>
+          Custa <strong id="hint-cost-value">10 pontos</strong>
         </p>
         <p id="hint-text"></p>
         <p class="hint-warning" id="hint-warning" hidden>Você já usou dica nesta questão.</p>

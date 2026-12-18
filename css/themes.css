@@ -1,8 +1,9 @@
-/* Font families */
-.font-system { font-family: var(--font-sans); }
-.font-sans { font-family: var(--font-sans); }
-.font-serif { font-family: var(--font-serif); }
-.font-mono { font-family: var(--font-mono); }
+/* Font families — set the VARIABLE that body uses (a font-family on <html>
+   alone loses to body's own font-family rule). */
+.font-system { --font-family: var(--font-sans); }
+.font-sans { --font-family: var(--font-sans); }
+.font-serif { --font-family: var(--font-serif); }
+.font-mono { --font-family: var(--font-mono); }
 
 /* Font size preference */
 html { font-size: 16px; }
@@ -90,8 +91,13 @@ html[data-font-size="22"] { font-size: 22px; }
 
 /* Focus visibility preference */
 :root:not([data-focus-visible="true"]) :focus:not(:focus-visible) { box-shadow: none; }
+:root[data-focus-visible="false"] :focus-visible {
+  outline: 2px solid transparent !important;
+  outline-offset: -2px;
+  box-shadow: none !important;
+}
 
-/* Screen reader helpers */
+/* Screen reader helpers: extra sr-only labels only when enabled */
 [data-screen-reader="true"] .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -103,6 +109,7 @@ html[data-font-size="22"] { font-size: 22px; }
   white-space: nowrap !important;
   border: 0 !important;
 }
+[data-screen-reader="false"] .visually-hidden { display: none !important; }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
@@ -119,4 +126,5 @@ html[data-font-size="22"] { font-size: 22px; }
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
