@@ -3,8 +3,10 @@
 import { utils } from './utils.js';
 
 export const charts = {
-  // Evolution line chart (Canvas) — x is proportional to TIME, not index.
+  // Evolution line chart (Canvas) — one point per WEEK (average score),
+  // fixed 0-10 axis, dashed overall-average line, last point highlighted.
   drawEvolution(canvas, history) {
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
@@ -15,128 +17,153 @@ export const charts = {
     const w = rect.width;
     const h = rect.height || 160;
 
+    const muted = getComputedStyle(document.documentElement).getPropertyValue('--fg-muted')?.trim() || '#999';
+    const border = getComputedStyle(document.documentElement).getPropertyValue('--border')?.trim() || '#e5e5e5';
+    const subtle = getComputedStyle(document.documentElement).getPropertyValue('--fg-subtle')?.trim() || '#aaa';
+    const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary')?.trim() || '#0066cc';
+
     if (!history.length) {
-      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fg-muted')?.trim() || '#999';
+      ctx.fillStyle = muted;
       ctx.font = '14px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText('Nenhum dado para exibir', w / 2, h / 2);
       return;
     }
 
-    // Sort by date; ties keep real order (history is newest-first, so the
-    // older entry has the larger original index and must come first).
-    const data = history
-      .map((session, idx) => ({ session, idx }))
-      .filter(({ session }) => !Number.isNaN(new Date(session?.date).getTime()))
-      .sort((a, b) => (new Date(a.session.date) - new Date(b.session.date)) || (b.idx - a.idx))
-      .map(({ session }) => session);
-    const scores = data.map(d => d.score || 0);
-    const dates = data.map(d => new Date(d.date));
+    // Aggregate numeric-score sessions by Monday week (local).
+    const weeks = new Map();
+    history
+      .filter(session => typeof session?.score === 'number' && !Number.isNaN(new Date(session.date).getTime()))
+      .sort((a, b) => new Date(a.date) - new Date(b.date))
+      .forEach(session => {
+        const monday = utils.getWeekStart(new Date(session.date));
+        const key = utils.getLocalDayKey(monday);
+        if (!weeks.has(key)) weeks.set(key, { date: monday, sum: 0, count: 0 });
+        const entry = weeks.get(key);
+        entry.sum += session.score;
+        entry.count++;
+      });
 
-    const minScore = Math.max(0, Math.min(...scores) - 1);
-    const maxScore = Math.min(10, Math.max(...scores) + 1);
-    const padding = 40;
-    const chartW = w - padding * 2;
-    const chartH = h - padding * 2;
+    const points = [...weeks.values()]
+      .sort((a, b) => a.date - b.date)
+      .map(entry => ({ date: entry.date, score: Math.round((entry.sum / entry.count) * 10) / 10 }));
 
-    const t0 = dates[0].getTime();
-    const tRange = dates[dates.length - 1].getTime() - t0;
-    const xScale = chartW / Math.max(1, scores.length - 1);
-    const yScale = chartH / (maxScore - minScore);
+    if (!points.length) {
+      ctx.fillStyle = muted;
+      ctx.font = '14px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('Nenhum dado para exibir', w / 2, h / 2);
+      return;
+    }
 
+    const overallAvg = history.filter(h => typeof h.score === 'number')
+      .reduce((sum, h, _i, arr) => sum + h.score / arr.length, 0);
+
+    const padL = 34, padR = 14, padT = 18, padB = 26;
+    const chartW = Math.max(10, w - padL - padR);
+    const chartH = Math.max(10, h - padT - padB);
+    const getY = (score) => padT + (1 - score / 10) * chartH;
+    const t0 = points[0].date.getTime();
+    const tRange = points[points.length - 1].date.getTime() - t0;
     const getX = (i) => tRange > 0
-      ? padding + ((dates[i].getTime() - t0) / tRange) * chartW
-      : padding + i * xScale;
-    const getY = (score) => h - padding - (score - minScore) * yScale;
+      ? padL + ((points[i].date.getTime() - t0) / tRange) * chartW
+      : w / 2;
 
-    // Grid
-    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border')?.trim() || '#e5e5e5';
+    // Fixed grid: 0 / 5 / 10 only.
     ctx.lineWidth = 1;
-    
-    // Horizontal lines
-    for (let i = 0; i <= 5; i++) {
-      const y = padding + (i / 5) * chartH;
+    [0, 5, 10].forEach(val => {
+      const y = getY(val);
+      ctx.strokeStyle = border;
       ctx.beginPath();
-      ctx.moveTo(padding, y);
-      ctx.lineTo(w - padding, y);
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
       ctx.stroke();
-      
-      // Labels
-      const val = maxScore - (i / 5) * (maxScore - minScore);
-      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fg-subtle')?.trim() || '#aaa';
+      ctx.fillStyle = subtle;
       ctx.font = '11px system-ui';
       ctx.textAlign = 'right';
-      ctx.fillText(val.toFixed(1), padding - 8, y + 4);
-    }
-
-    // Vertical lines (dates)
-    const step = Math.max(1, Math.ceil(scores.length / 6));
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fg-subtle')?.trim() || '#aaa';
-    ctx.font = '11px system-ui';
-    ctx.textAlign = 'center';
-    for (let i = 0; i < scores.length; i += step) {
-      const x = getX(i);
-      ctx.beginPath();
-      ctx.moveTo(x, padding);
-      ctx.lineTo(x, h - padding);
-      ctx.stroke();
-      ctx.fillText(`${dates[i].getDate()}/${dates[i].getMonth() + 1}`, x, h - padding + 18);
-    }
-
-    // Area under line
-    const gradient = ctx.createLinearGradient(0, padding, 0, h - padding);
-    gradient.addColorStop(0, 'rgba(0, 102, 204, 0.15)');
-    gradient.addColorStop(1, 'rgba(0, 102, 204, 0)');
-    
-    ctx.beginPath();
-    ctx.moveTo(getX(0), h - padding);
-    scores.forEach((s, i) => ctx.lineTo(getX(i), getY(s)));
-    ctx.lineTo(getX(scores.length - 1), h - padding);
-    ctx.closePath();
-    ctx.fillStyle = gradient;
-    ctx.fill();
-
-    // Line
-    ctx.beginPath();
-    ctx.moveTo(getX(0), getY(scores[0]));
-    scores.forEach((s, i) => ctx.lineTo(getX(i), getY(s)));
-    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary')?.trim() || '#0066cc';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-
-    // Points
-    scores.forEach((s, i) => {
-      const x = getX(i);
-      const y = getY(s);
-      ctx.beginPath();
-      ctx.arc(x, y, 5, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(x, y, 3, 0, Math.PI * 2);
-      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary')?.trim() || '#0066cc';
-      ctx.fill();
+      ctx.fillText(String(val), padL - 8, y + 4);
     });
 
-    // Latest score label (clamped inside the chart on the right edge)
-    const lastScore = scores[scores.length - 1];
-    const lastX = getX(scores.length - 1);
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary')?.trim() || '#0066cc';
-    ctx.font = 'bold 14px system-ui';
-    if (lastX > w - padding - 28) {
-      ctx.textAlign = 'right';
-      ctx.fillText(`${lastScore.toFixed(1)}`, lastX - 8, getY(lastScore) + 4);
-    } else {
-      ctx.textAlign = 'left';
-      ctx.fillText(`${lastScore.toFixed(1)}`, lastX + 8, getY(lastScore) + 4);
+    // Overall average (dashed).
+    if (typeof ctx.setLineDash === 'function') ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = muted;
+    ctx.beginPath();
+    ctx.moveTo(padL, getY(overallAvg));
+    ctx.lineTo(w - padR, getY(overallAvg));
+    ctx.stroke();
+    if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
+
+    // Date labels: at most ~6, always including the last point.
+    const labelIdx = new Set();
+    const step = Math.max(1, Math.ceil(points.length / 6));
+    for (let i = 0; i < points.length; i += step) labelIdx.add(i);
+    labelIdx.add(points.length - 1);
+    ctx.fillStyle = subtle;
+    ctx.font = '11px system-ui';
+    ctx.textAlign = 'center';
+    [...labelIdx].sort((a, b) => a - b).forEach(i => {
+      const d = points[i].date;
+      ctx.fillText(`${d.getDate()}/${d.getMonth() + 1}`, getX(i), h - 8);
+    });
+
+    if (points.length > 1) {
+      // Area under the line
+      const gradient = ctx.createLinearGradient(0, padT, 0, h - padB);
+      gradient.addColorStop(0, 'rgba(0, 102, 204, 0.15)');
+      gradient.addColorStop(1, 'rgba(0, 102, 204, 0)');
+      ctx.beginPath();
+      ctx.moveTo(getX(0), h - padB);
+      points.forEach((p, i) => ctx.lineTo(getX(i), getY(p.score)));
+      ctx.lineTo(getX(points.length - 1), h - padB);
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      // Line
+      ctx.beginPath();
+      points.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(getX(i), getY(p.score));
+        else ctx.lineTo(getX(i), getY(p.score));
+      });
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
     }
+
+    // Points: small for history, highlighted for the latest week.
+    points.forEach((p, i) => {
+      const last = i === points.length - 1;
+      ctx.beginPath();
+      ctx.arc(getX(i), getY(p.score), last ? 5 : 3, 0, Math.PI * 2);
+      ctx.fillStyle = last ? '#fff' : primary;
+      ctx.fill();
+      if (last) {
+        ctx.beginPath();
+        ctx.arc(getX(i), getY(p.score), 5, 0, Math.PI * 2);
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(getX(i), getY(p.score), 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = primary;
+        ctx.fill();
+      }
+    });
+
+    // Latest value ABOVE the point, clamped inside the plot.
+    const lastPoint = points[points.length - 1];
+    const lx = Math.min(Math.max(getX(points.length - 1), padL + 22), w - padR - 22);
+    ctx.fillStyle = primary;
+    ctx.font = 'bold 13px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(lastPoint.score.toFixed(1), lx, Math.max(padT + 2, getY(lastPoint.score) - 10));
   },
 
   // Heatmap (GitHub-style): CSS grid, 7 rows (Sun-Sat) x week columns,
-  // activity counted by LOCAL calendar day.
-  drawHeatmap(container, history) {
+  // activity counted by LOCAL calendar day. Default: last 12 weeks.
+  drawHeatmap(container, history, weekCount = 12) {
     const activity = {};
     (history || []).forEach(h => {
       const dayKey = utils.getLocalDayKey(h?.date);
@@ -145,11 +172,11 @@ export const charts = {
 
     const maxCount = Math.max(1, ...Object.values(activity));
 
-    // Build full weeks (Sun-Sat) covering the last ~52 weeks, padded at both ends.
+    // Build full weeks (Sun-Sat) covering the requested span, padded at both ends.
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const start = new Date(today);
-    start.setDate(today.getDate() - 364);
+    start.setDate(today.getDate() - (weekCount * 7 - 1));
     const padStart = start.getDay(); // backfill to previous Sunday
     start.setDate(start.getDate() - padStart);
     const end = new Date(today);
@@ -208,5 +235,9 @@ export const charts = {
 
     html += '</div>';
     container.innerHTML = html;
+    // Recents live at the right edge: open scrolled to them.
+    if (container && typeof container.scrollWidth === 'number') {
+      container.scrollLeft = container.scrollWidth;
+    }
   }
 };

@@ -1,5 +1,5 @@
 /* Service Worker - Simulado 2º Semestre */
-const CACHE_NAME = 'simulado-v8';
+const CACHE_NAME = 'simulado-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -57,34 +57,38 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch - network first for HTML, cache first for assets
+// Fetch strategy:
+// - Code (HTML/JS/CSS): NETWORK FIRST, cache fallback. Cache-first code is
+//   what mixed old JS with new HTML after a deploy and broke screens.
+// - Everything else (data, icons): cache first, network fallback.
+async function networkFirst(request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      const clone = response.clone();
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(request, clone);
+    }
+    return response;
+  } catch {
+    return caches.match(request);
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests
   if (request.method !== 'GET') return;
-
-  // Skip cross-origin
   if (url.origin !== location.origin) return;
 
-  // HTML - network first, fallback to cache
-  if (request.headers.get('accept')?.includes('text/html')) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request))
-    );
+  const isHtml = request.headers.get('accept')?.includes('text/html');
+  const isCode = /\.(?:js|css)$/.test(url.pathname);
+  if (isHtml || isCode) {
+    event.respondWith(networkFirst(request));
     return;
   }
 
-  // Assets - cache first
   event.respondWith(
     caches.match(request)
       .then((cached) => {

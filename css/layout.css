@@ -113,7 +113,7 @@ main {
 @media (min-width: 680px) {
   :root { --page-pad: 24px; }
   .performance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .performance-grid .stat-card:first-child { grid-column: 1 / -1; }
+  .performance-grid #perf-evolution-card { grid-column: 1 / -1; }
   .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

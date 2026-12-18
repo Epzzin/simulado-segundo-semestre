@@ -221,62 +221,73 @@
 
     <!-- PERFORMANCE -->
     <section id="screen-performance" class="screen" role="region" aria-label="Desempenho">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Evolução</h2>
-          <p class="section-sub">Acompanhe notas, constância e pontos fracos.</p>
+      <p class="section-sub perf-intro">O que fazer agora, como você está indo e onde melhorar.</p>
+
+      <div class="performance-grid">
+        <article class="card perf-focus-card" id="perf-focus-card">
+          <span class="perf-focus-eyebrow" id="perf-focus-eyebrow">Foco agora</span>
+          <h3 class="perf-focus-title" id="perf-focus-title">—</h3>
+          <p class="perf-focus-reason" id="perf-focus-reason"></p>
+          <button type="button" class="btn btn-primary btn-block" id="btn-focus-action">Treinar agora</button>
+          <p class="perf-focus-positive" id="perf-focus-positive"></p>
+        </article>
+
+        <div class="perf-strip" id="perf-strip">
+          <div class="perf-strip-item">
+            <strong id="perf-avg">—</strong>
+            <span>Média geral</span>
+            <small id="perf-delta"></small>
+          </div>
+          <div class="perf-strip-item">
+            <strong id="perf-total">0</strong>
+            <span>Simulados</span>
+          </div>
+          <div class="perf-strip-item">
+            <strong id="perf-questions">0</strong>
+            <span>Questões</span>
+          </div>
         </div>
+
+        <article class="card stat-card" id="perf-evolution-card">
+          <div class="perf-card-head">
+            <h3 class="card-title">Evolução</h3>
+            <span class="perf-record" id="perf-best">Recorde: —</span>
+          </div>
+          <canvas id="chart-evolution" role="img" aria-label="Gráfico de evolução semanal" aria-describedby="perf-evolution-summary"></canvas>
+          <span class="visually-hidden" id="perf-evolution-summary" role="status"></span>
+          <p class="card-sub perf-evolution-note" id="perf-evolution-note" hidden>Dados iniciais — complete mais alguns simulados para ver a tendência.</p>
+        </article>
+
+        <article class="card stat-card" id="perf-subjects-card">
+          <h3 class="card-title">Por matéria</h3>
+          <p class="card-sub">Da mais fraca para a mais forte — toque em Treinar para focar.</p>
+          <ul class="subject-perf-list" id="subject-perf-list" aria-label="Desempenho por matéria"></ul>
+          <p class="perf-unstyled-note" id="perf-unstyled-note" hidden></p>
+        </article>
+
+        <article class="card stat-card" id="perf-weak-card">
+          <h3 class="card-title" id="perf-weak-title">Pontos fracos</h3>
+          <ol id="weak-list" class="weak-list"></ol>
+          <button type="button" class="btn btn-secondary btn-block perf-train-weak" id="btn-train-weak" hidden>Treinar pontos fracos</button>
+        </article>
+
+        <article class="card stat-card" id="perf-activity-card">
+          <h3 class="card-title">Atividade</h3>
+          <div id="heatmap" aria-label="Calendário de atividade"></div>
+          <span class="visually-hidden" id="heatmap-summary" role="status"></span>
+          <button type="button" class="btn btn-ghost btn-sm perf-heatmap-toggle" id="btn-heatmap-toggle">Ver ano completo</button>
+          <div class="perf-goals">
+            <div class="goal-item">
+              <label>Sequência <span><span id="streak-days">0</span> dias</span></label>
+              <progress id="streak-progress" max="7" value="0"></progress>
+            </div>
+            <div class="goal-item">
+              <label>Semanal <span><span id="weekly-done">0</span>/<span id="weekly-goal">3</span></span></label>
+              <progress id="weekly-progress" max="3" value="0"></progress>
+            </div>
+          </div>
+        </article>
       </div>
-
-      <article class="card stat-card perf-summary-card">
-        <div class="perf-summary-top">
-          <div>
-            <h3 class="card-title">Média geral</h3>
-            <div class="stat-value" id="perf-avg">—</div>
-            <p class="stat-desc">de 10</p>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-perf-start" hidden>Primeiro simulado</button>
-        </div>
-        <div class="perf-chips">
-          <div class="perf-chip"><strong id="perf-total">0</strong><span>simulados</span></div>
-          <div class="perf-chip"><strong id="perf-questions">0</strong><span>questões</span></div>
-          <div class="perf-chip"><strong id="perf-best">—</strong><span>melhor nota</span></div>
-          <div class="perf-chip"><strong id="perf-week">0</strong><span>esta semana</span></div>
-        </div>
-        <p class="perf-insight" id="perf-insight">Termine um simulado para ver seu foco de estudo aqui.</p>
-      </article>
-
-      <article class="card stat-card">
-        <h3 class="card-title">Evolução</h3>
-        <canvas id="chart-evolution" aria-label="Evolução temporal"></canvas>
-      </article>
-
-      <article class="card stat-card">
-        <h3 class="card-title">Por matéria</h3>
-        <p class="card-sub">Da mais fraca para a mais forte — toque em Treinar para focar.</p>
-        <ul class="subject-perf-list" id="subject-perf-list" aria-label="Desempenho por matéria"></ul>
-      </article>
-
-      <article class="card stat-card">
-        <h3 class="card-title">Pontos fracos</h3>
-        <ol id="weak-list" class="weak-list"></ol>
-        <button type="button" class="btn btn-secondary btn-block perf-train-weak" id="btn-train-weak" hidden>Treinar pontos fracos</button>
-      </article>
-
-      <article class="card stat-card">
-        <h3 class="card-title">Atividade</h3>
-        <div id="heatmap" aria-label="Calendário de atividade"></div>
-        <div class="perf-goals">
-          <div class="goal-item">
-            <label>Sequência <span><span id="streak-days">0</span> dias</span></label>
-            <progress id="streak-progress" max="7" value="0"></progress>
-          </div>
-          <div class="goal-item">
-            <label>Semanal <span><span id="weekly-done">0</span>/<span id="weekly-goal">3</span></span></label>
-            <progress id="weekly-progress" max="3" value="0"></progress>
-          </div>
-        </div>
-      </article>
     </section>
 
     <!-- SETTINGS -->
@@ -495,12 +506,5 @@
   </div>
 
   <script type="module" src="js/app.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(console.error);
-      });
-    }
-  </script>
 </body>
 </html>

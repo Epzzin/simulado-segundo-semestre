@@ -39,6 +39,7 @@ async function initApp() {
 
   setupUI();
   setupInstallPrompt();
+  setupServiceWorker();
 
   const history = await storage.getHistory();
   store.set({ history });
@@ -284,6 +285,31 @@ function handleVisibilityChange() {
 /* ------------------------------------------------------------------ */
 /* PWA install                                                         */
 /* ------------------------------------------------------------------ */
+
+// Register the SW and keep it fresh: force update checks (installed PWAs
+// otherwise throttle them for ~24h) and reload once when a new SW takes
+// control, so HTML/JS/CSS never mix versions on screen.
+function setupServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) return;
+    let last = 0;
+    try { last = Number(sessionStorage.getItem('sw-reload-at') || 0); } catch {}
+    if (Date.now() - last < 10000) return;
+    try { sessionStorage.setItem('sw-reload-at', String(Date.now())); } catch {}
+    reloading = true;
+    window.location.reload();
+  });
+
+  navigator.serviceWorker.register('sw.js')
+    .then((reg) => {
+      reg.update().catch(() => {});
+      setInterval(() => { reg.update().catch(() => {}); }, 30 * 60 * 1000);
+    })
+    .catch(() => {});
+}
 
 function setupInstallPrompt() {
   window.addEventListener('beforeinstallprompt', (e) => {
