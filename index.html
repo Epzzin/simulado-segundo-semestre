@@ -228,27 +228,45 @@
         </div>
       </div>
 
-      <div class="performance-grid">
-        <article class="card stat-card">
-          <h3 class="card-title">Média geral</h3>
-          <div class="stat-value" id="perf-avg">—</div>
-          <p class="stat-desc">de 10</p>
-          <canvas id="chart-evolution" aria-label="Evolução temporal"></canvas>
-        </article>
-        <article class="card stat-card">
-          <h3 class="card-title">Por matéria</h3>
-          <div id="radar-container" aria-label="Radar de matérias"></div>
-        </article>
-        <article class="card stat-card">
-          <h3 class="card-title">Atividade</h3>
-          <div id="heatmap" aria-label="Calendário de atividade"></div>
-        </article>
-        <article class="card stat-card">
-          <h3 class="card-title">Pontos fracos</h3>
-          <ol id="weak-list"></ol>
-        </article>
-        <article class="card stat-card">
-          <h3 class="card-title">Metas</h3>
+      <article class="card stat-card perf-summary-card">
+        <div class="perf-summary-top">
+          <div>
+            <h3 class="card-title">Média geral</h3>
+            <div class="stat-value" id="perf-avg">—</div>
+            <p class="stat-desc">de 10</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-perf-start" hidden>Primeiro simulado</button>
+        </div>
+        <div class="perf-chips">
+          <div class="perf-chip"><strong id="perf-total">0</strong><span>simulados</span></div>
+          <div class="perf-chip"><strong id="perf-questions">0</strong><span>questões</span></div>
+          <div class="perf-chip"><strong id="perf-best">—</strong><span>melhor nota</span></div>
+          <div class="perf-chip"><strong id="perf-week">0</strong><span>esta semana</span></div>
+        </div>
+        <p class="perf-insight" id="perf-insight">Termine um simulado para ver seu foco de estudo aqui.</p>
+      </article>
+
+      <article class="card stat-card">
+        <h3 class="card-title">Evolução</h3>
+        <canvas id="chart-evolution" aria-label="Evolução temporal"></canvas>
+      </article>
+
+      <article class="card stat-card">
+        <h3 class="card-title">Por matéria</h3>
+        <p class="card-sub">Da mais fraca para a mais forte — toque em Treinar para focar.</p>
+        <ul class="subject-perf-list" id="subject-perf-list" aria-label="Desempenho por matéria"></ul>
+      </article>
+
+      <article class="card stat-card">
+        <h3 class="card-title">Pontos fracos</h3>
+        <ol id="weak-list" class="weak-list"></ol>
+        <button type="button" class="btn btn-secondary btn-block perf-train-weak" id="btn-train-weak" hidden>Treinar pontos fracos</button>
+      </article>
+
+      <article class="card stat-card">
+        <h3 class="card-title">Atividade</h3>
+        <div id="heatmap" aria-label="Calendário de atividade"></div>
+        <div class="perf-goals">
           <div class="goal-item">
             <label>Sequência <span><span id="streak-days">0</span> dias</span></label>
             <progress id="streak-progress" max="7" value="0"></progress>
@@ -257,8 +275,8 @@
             <label>Semanal <span><span id="weekly-done">0</span>/<span id="weekly-goal">3</span></span></label>
             <progress id="weekly-progress" max="3" value="0"></progress>
           </div>
-        </article>
-      </div>
+        </div>
+      </article>
     </section>
 
     <!-- SETTINGS -->

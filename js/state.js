@@ -247,82 +247,48 @@ export const actions = {
   dismissInstall: () => store.set({ installDismissed: true }),
 
   startSession: (config) => {
-    const { shuffle = false, shuffleAlternatives = false, timer = true, qty = 'all' } = config || {};
     const selectedIds = store.state.selectedSubjects;
-    let questions = [];
-
+    const questions = [];
     selectedIds.forEach(id => {
       const subj = store.state.subjects[id];
       if (!subj?.questions?.length) return;
-      // Clone alternatives/explanation: the shuffle below must never mutate the bank.
-      questions.push(...subj.questions.map(q => ({
-        ...q,
-        materia: id,
-        alternativas: (q.alternativas || []).map(a => ({ ...a })),
-        explicacao: q.explicacao
-          ? { ...q.explicacao, por_que_erradas: q.explicacao.por_que_erradas ? { ...q.explicacao.por_que_erradas } : q.explicacao.por_que_erradas }
-          : q.explicacao
-      })));
+      questions.push(...subj.questions.map(q => cloneQuestion(q, id)));
     });
-
     if (!questions.length) {
       actions.showToast('Nenhuma questão disponível. Selecione outra matéria.', 'warning');
       return false;
     }
+    return startWithQuestions(questions, config);
+  },
 
-    if (shuffleAlternatives) {
-      questions = questions.map(shuffleQuestionAlternatives);
-    }
-
-    if (shuffle) questions = shuffleArray(questions);
-
-    if (qty !== 'all') {
-      if (qty === 'random') {
-        const total = Math.min(questions.length, Math.floor(Math.random() * 11) + 10);
-        // Shuffle a copy first: without it the "random" set was just a prefix.
-        questions = shuffleArray(questions).slice(0, total);
-      } else {
-        const perSubject = parseInt(qty) || 5;
-        const bySubject = {};
-        questions.forEach(q => {
-          if (!bySubject[q.materia]) bySubject[q.materia] = [];
-          bySubject[q.materia].push(q);
-        });
-        questions = Object.values(bySubject).flatMap(arr => arr.slice(0, perSubject));
-      }
-    }
-
-    if (!questions.length) {
-      actions.showToast('Não foi possível montar o simulado.', 'error');
+  // Performance shortcuts: train one subject or only weak-tag questions.
+  trainSubject: (id) => {
+    const subj = store.state.subjects[id];
+    if (!subj?.questions?.length) {
+      actions.showToast('Sem questões nesta matéria', 'warning');
       return false;
     }
+    const ok = startWithQuestions(subj.questions.map(q => cloneQuestion(q, id)), trainingConfig());
+    if (ok) actions.navigate('simulator');
+    return ok;
+  },
 
-    // Only subjects that really have questions in this session.
-    const sessionSubjects = [...new Set(questions.map(q => q.materia))];
-
-    const session = {
-      id: `sim-${Date.now()}`,
-      date: new Date().toISOString(),
-      subjects: sessionSubjects,
-      shuffle,
-      shuffleAlternatives,
-      qty,
-      timer,
-      questions,
-      startedAt: Date.now()
-    };
-
-    store.set({
-      session,
-      currentQuestionIndex: 0,
-      answers: new Array(questions.length).fill(null),
-      questionStartTime: Date.now(),
-      totalTime: 0,
-      hintsUsed: new Set(),
-      skippedQuestions: new Set()
+  trainWeakTags: (tags) => {
+    const wanted = new Set(tags || []);
+    if (!wanted.size) return false;
+    const questions = [];
+    Object.values(store.state.subjects || {}).forEach(subj => {
+      (subj.questions || []).forEach(q => {
+        if ((q.tags || []).some(t => wanted.has(t))) questions.push(cloneQuestion(q, subj.id));
+      });
     });
-
-    return true;
+    if (!questions.length) {
+      actions.showToast('Sem questões destes pontos fracos no banco', 'warning');
+      return false;
+    }
+    const ok = startWithQuestions(questions, trainingConfig(), { focusTags: [...wanted] });
+    if (ok) actions.navigate('simulator');
+    return ok;
   },
 
   answerQuestion: (questionId, answerLetter, time, usedHint = false, skipped = false) => {
@@ -467,6 +433,84 @@ export const actions = {
     actions.navigate('simulator');
   }
 };
+
+
+// Clone alternatives/explanation: shuffling must never mutate the bank.
+function cloneQuestion(q, materia) {
+  return {
+    ...q,
+    materia,
+    alternativas: (q.alternativas || []).map(a => ({ ...a })),
+    explicacao: q.explicacao
+      ? { ...q.explicacao, por_que_erradas: q.explicacao.por_que_erradas ? { ...q.explicacao.por_que_erradas } : q.explicacao.por_que_erradas }
+      : q.explicacao
+  };
+}
+
+function trainingConfig() {
+  return {
+    shuffle: store.state.shuffleDefault === true,
+    shuffleAlternatives: store.state.shuffleAlternatives === true,
+    timer: store.state.showTimer !== false,
+    qty: 'all'
+  };
+}
+
+function startWithQuestions(rawQuestions, config, extra = {}) {
+  const { shuffle = false, shuffleAlternatives = false, timer = true, qty = 'all' } = config || {};
+  let questions = [...rawQuestions];
+
+  if (shuffleAlternatives) {
+    questions = questions.map(shuffleQuestionAlternatives);
+  }
+  if (shuffle) questions = shuffleArray(questions);
+
+  if (qty !== 'all') {
+    if (qty === 'random') {
+      const total = Math.min(questions.length, Math.floor(Math.random() * 11) + 10);
+      questions = shuffleArray(questions).slice(0, total);
+    } else {
+      const perSubject = parseInt(qty) || 5;
+      const bySubject = {};
+      questions.forEach(q => {
+        if (!bySubject[q.materia]) bySubject[q.materia] = [];
+        bySubject[q.materia].push(q);
+      });
+      questions = Object.values(bySubject).flatMap(arr => arr.slice(0, perSubject));
+    }
+  }
+
+  if (!questions.length) {
+    actions.showToast('Não foi possível montar o simulado.', 'error');
+    return false;
+  }
+
+  const sessionSubjects = [...new Set(questions.map(q => q.materia))];
+  const session = {
+    id: `sim-${Date.now()}`,
+    date: new Date().toISOString(),
+    subjects: sessionSubjects,
+    shuffle,
+    shuffleAlternatives,
+    qty,
+    timer,
+    questions,
+    startedAt: Date.now(),
+    ...extra
+  };
+
+  store.set({
+    session,
+    currentQuestionIndex: 0,
+    answers: new Array(questions.length).fill(null),
+    questionStartTime: Date.now(),
+    totalTime: 0,
+    hintsUsed: new Set(),
+    skippedQuestions: new Set()
+  });
+
+  return true;
+}
 
 // Utils
 function shuffleArray(arr) {

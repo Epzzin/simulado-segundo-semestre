@@ -1090,8 +1090,58 @@ input[type="range"] {
 }
 .stat-desc { font-size: var(--text-xs); color: var(--fg-muted); }
 #chart-evolution { display: block; width: 100%; max-width: 100%; height: 150px; margin-top: var(--space-3); }
-#radar-container { margin-top: var(--space-2); width: 100%; max-width: 320px; margin-inline: auto; }
-.radar-svg { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+.card-sub { font-size: var(--text-xs); color: var(--fg-muted); margin-bottom: var(--space-3); }
+
+/* Performance summary */
+.perf-summary-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+.perf-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: var(--space-4);
+}
+.perf-chip {
+  background: var(--bg-sunken);
+  border-radius: var(--radius);
+  padding: 10px 4px;
+  text-align: center;
+  min-width: 0;
+}
+.perf-chip strong { display: block; font-size: var(--text-lg); font-weight: var(--font-weight-bold); line-height: 1.15; }
+.perf-chip span { font-size: var(--text-xs); color: var(--fg-muted); }
+.perf-insight {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+/* Per-subject bars */
+.subject-perf-list { display: flex; flex-direction: column; gap: 16px; list-style: none; margin: 0; padding: 0; }
+.subject-perf-row { min-width: 0; }
+.subject-perf-row.is-unstudied { opacity: .65; }
+.subject-perf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.subject-perf-name { font-weight: var(--font-weight-semibold); font-size: var(--text-sm); }
+.subject-perf-score { font-weight: var(--font-weight-bold); color: var(--primary); }
+.subject-perf-bar {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--bg-sunken);
+  overflow: hidden;
+  margin: 6px 0;
+}
+.subject-perf-bar > span { display: block; height: 100%; background: var(--primary); border-radius: inherit; }
+.subject-perf-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--fg-muted);
+}
+.perf-train-weak { margin-top: var(--space-4); }
+.perf-goals { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); }
 
 #heatmap { margin-top: var(--space-2); overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
 .heatmap { display: flex; flex-direction: column; gap: 4px; width: max-content; }
@@ -1123,9 +1173,10 @@ input[type="range"] {
 .heatmap-legend { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--fg-muted); margin-top: var(--space-3); }
 .heatmap-legend span { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
-#weak-list { display: flex; flex-direction: column; gap: 6px; }
+#weak-list { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }
 #weak-list li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -1135,6 +1186,14 @@ input[type="range"] {
   border: 1px solid var(--border);
   font-size: var(--text-sm);
 }
+.weak-bar {
+  flex: 1 1 100%;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+.weak-bar > span { display: block; height: 100%; background: var(--error); border-radius: inherit; }
 #weak-list .empty-state { display: block; background: none; border: none; padding: 12px 0; text-align: left; }
 .weak-tag { font-weight: var(--font-weight-medium); }
 .weak-rate { font-variant-numeric: tabular-nums; font-weight: var(--font-weight-semibold); }
