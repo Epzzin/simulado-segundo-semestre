@@ -48,7 +48,7 @@ function renderPerformance() {
     document.getElementById('weekly-progress').value = 0;
     document.getElementById('weak-list').innerHTML = '<li class="empty-state">Faça simulados para ver pontos fracos</li>';
     charts.drawEvolution(document.getElementById('chart-evolution'), []);
-    charts.drawRadar(document.getElementById('radar-container'), {}, store.state.subjects);
+    charts.drawRadar(document.getElementById('radar-container'), {}, store.state.subjects, '—');
     charts.drawHeatmap(document.getElementById('heatmap'), []);
     return;
   }
@@ -63,7 +63,7 @@ function renderPerformance() {
 
   // Radar chart
   const subjectStats = utils.groupBySubject(history);
-  charts.drawRadar(document.getElementById('radar-container'), subjectStats, store.state.subjects);
+  charts.drawRadar(document.getElementById('radar-container'), subjectStats, store.state.subjects, scored.length ? avg.toFixed(1) : '—');
 
   // Heatmap
   charts.drawHeatmap(document.getElementById('heatmap'), history);

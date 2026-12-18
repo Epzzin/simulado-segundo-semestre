@@ -136,7 +136,7 @@ export const charts = {
 
   // Radar chart (SVG) — canonical subject order (all loaded subjects, 0 when
   // never studied); extra subjects from history are appended.
-  drawRadar(container, subjectStats, subjectsMeta) {
+  drawRadar(container, subjectStats, subjectsMeta, centerAverage) {
     const meta = subjectsMeta || {};
     const stats = subjectStats || {};
     const subjects = [...Object.keys(meta), ...Object.keys(stats).filter(id => !(id in meta))];
@@ -206,6 +206,11 @@ export const charts = {
       svg += `<text x="${x}" y="${y - 10}" text-anchor="middle" font-size="10" fill="var(--fg)" font-weight="600">${(val || 0).toFixed(1)}</text>`;
     });
 
+    if (centerAverage) {
+      svg += `<text x="${center}" y="${center - 2}" text-anchor="middle" font-size="20" fill="var(--fg)" font-weight="700">${centerAverage}</text>`;
+      svg += `<text x="${center}" y="${center + 14}" text-anchor="middle" font-size="9" fill="var(--fg-muted)">média</text>`;
+    }
+
     svg += '</svg>';
     container.innerHTML = svg;
   },
@@ -262,13 +267,14 @@ export const charts = {
     html += '</div>';
 
     html += '<div class="heatmap-grid">';
+    const todayKey = utils.getLocalDayKey(new Date());
     weeks.forEach(week => {
       week.forEach(date => {
         const key = utils.getLocalDayKey(date);
         const count = activity[key] || 0;
         const level = count ? Math.min(4, Math.max(1, Math.ceil((count / maxCount) * 4))) : 0;
         const formatted = date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-        html += `<div class="heatmap-day level-${level}" title="${formatted}: ${count} simulado${count !== 1 ? 's' : ''}" data-count="${count}"></div>`;
+        html += `<div class="heatmap-day level-${level}${key === todayKey ? ' is-today' : ''}" title="${formatted}: ${count} simulado${count !== 1 ? 's' : ''}" data-count="${count}"></div>`;
       });
     });
     html += '</div>';

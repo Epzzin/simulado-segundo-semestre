@@ -1074,10 +1074,12 @@ input[type="range"] {
 /* ---------- Performance ---------- */
 .performance-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  /* minmax(0,…): a 1fr column alone grows past the viewport when a card's
+     min-content (heatmap ~650px) exceeds the screen — the "stretched" bug. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
-.stat-card { padding: var(--space-4); text-align: left; }
+.stat-card { padding: var(--space-4); text-align: left; min-width: 0; }
 .stat-card .card-title { margin-bottom: var(--space-2); }
 .stat-value {
   font-size: 2.2rem;
@@ -1087,11 +1089,11 @@ input[type="range"] {
   line-height: 1.1;
 }
 .stat-desc { font-size: var(--text-xs); color: var(--fg-muted); }
-#chart-evolution { width: 100%; height: 150px; margin-top: var(--space-3); }
-#radar-container { margin-top: var(--space-2); }
-.radar-svg { width: 100%; height: auto; }
+#chart-evolution { display: block; width: 100%; max-width: 100%; height: 150px; margin-top: var(--space-3); }
+#radar-container { margin-top: var(--space-2); width: 100%; max-width: 320px; margin-inline: auto; }
+.radar-svg { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
 
-#heatmap { margin-top: var(--space-2); overflow-x: auto; }
+#heatmap { margin-top: var(--space-2); overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
 .heatmap { display: flex; flex-direction: column; gap: 4px; width: max-content; }
 .heatmap-months {
   display: grid;
@@ -1113,6 +1115,7 @@ input[type="range"] {
   width: max-content;
 }
 .heatmap-day { width: 10px; height: 10px; border-radius: 3px; background: var(--bg-sunken); }
+.heatmap-day.is-today { box-shadow: inset 0 0 0 2px var(--primary); }
 .heatmap-day.level-1 { background: color-mix(in srgb, var(--primary) 30%, transparent); }
 .heatmap-day.level-2 { background: color-mix(in srgb, var(--primary) 55%, transparent); }
 .heatmap-day.level-3 { background: color-mix(in srgb, var(--primary) 78%, transparent); }
